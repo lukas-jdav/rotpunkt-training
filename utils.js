@@ -107,6 +107,18 @@ function colorName(hex) {
   return _COLOR_NAMES[String(hex || '').toLowerCase()] || null;
 }
 
+// localStorage kann im privaten Modus oder bei vollem Speicher werfen.
+function safeSetItem(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    console.warn('Lokales Speichern fehlgeschlagen:', error);
+    if (typeof showToast === 'function') showToast('Lokales Speichern fehlgeschlagen – Browser-Speicher voll oder gesperrt');
+    return false;
+  }
+}
+
 function createEntryId() {
   if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
   return String(Date.now()) + Math.random().toString(16).slice(2);

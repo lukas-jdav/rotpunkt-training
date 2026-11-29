@@ -12,7 +12,7 @@ function applyTheme(theme) {
 }
 
 function saveTheme(theme) {
-  localStorage.setItem(APP_CONFIG.storageKeys.theme, theme);
+  safeSetItem(APP_CONFIG.storageKeys.theme, theme);
 }
 
 function updateThemeButton() {

@@ -224,7 +224,7 @@ function loadRouteEntries() {
     const persistedEntries = mergedEntries
       .filter(entry => entry.source === 'hall' || shouldPersistEntry(entry))
       .map(serializeEntry);
-    localStorage.setItem(APP_CONFIG.storageKeys.routes, JSON.stringify(persistedEntries));
+    safeSetItem(APP_CONFIG.storageKeys.routes, JSON.stringify(persistedEntries));
 
     return mergedEntries;
   } catch (error) {
@@ -265,7 +265,7 @@ function setLocalDataOwner(uid) {
 }
 
 function persistProfile(allowCloud = true) {
-  localStorage.setItem(APP_CONFIG.storageKeys.profile, JSON.stringify(appState.profile));
+  safeSetItem(APP_CONFIG.storageKeys.profile, JSON.stringify(appState.profile));
   if (allowCloud) writeCloudSnapshot().catch(() => {});
 }
 
@@ -275,7 +275,7 @@ function persistRoutes(allowCloud = true) {
   const persistedEntries = appState.routeEntries
     .filter(entry => entry.source === 'hall' || shouldPersistEntry(entry))
     .map(serializeEntry);
-  localStorage.setItem(APP_CONFIG.storageKeys.routes, JSON.stringify(persistedEntries));
+  safeSetItem(APP_CONFIG.storageKeys.routes, JSON.stringify(persistedEntries));
   if (allowCloud) writeCloudSnapshot().catch(() => {});
 }
 
