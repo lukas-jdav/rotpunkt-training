@@ -1,10 +1,22 @@
 // ── Parsing ──────────────────────────────────────────────────────────────────
 
-function buildHallRouteId(row, index) {
+function slugifyIdPart(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/ß/g, 'ss')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function buildHallRouteId(row) {
   const link = String(row.link || '').trim();
   const linkId = link.split('/').filter(Boolean).pop();
   if (linkId) return 'hall-' + linkId;
-  return 'hall-' + index + '-' + String(row.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  // Fallback ohne Link: aus Linie, Name und Schraubdatum statt aus der Zeilenposition,
+  // damit die ID stabil bleibt, wenn sich die Reihenfolge der Quelle ändert.
+  return 'hall-' + [row.location, row.name, extractHallDate(row.set_at)].map(slugifyIdPart).filter(Boolean).join('-');
 }
 
 function buildHallRouteNotes(row) {
@@ -48,7 +60,7 @@ function parseHallRouteData(rawCsv) {
     const timestamp = Date.parse(String(row.set_at || '').trim()) || Date.now() + index;
 
     return normalizeEntry({
-      id: buildHallRouteId(row, index),
+      id: buildHallRouteId(row),
       createdAt: timestamp,
       updatedAt: timestamp,
       date: '',
