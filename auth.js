@@ -204,6 +204,8 @@ async function signInWithGoogle() {
 async function signOut() {
   if (!FIREBASE_STATE.auth) return;
   clearAuthError();
+  // Ausstehende Änderungen erst in die Cloud schreiben, bevor abgemeldet wird.
+  await flushCloudWrite();
 
   // Auf geteilten Geräten (Hallen-Tablet, Handy der Eltern) soll der Fortschritt
   // nicht für die nächste Person sichtbar bleiben. Angeboten wird das Löschen nur,

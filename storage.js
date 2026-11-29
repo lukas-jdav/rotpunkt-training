@@ -287,7 +287,7 @@ function clearLocalTrainingData() {
 
 function persistProfile(allowCloud = true) {
   safeSetItem(APP_CONFIG.storageKeys.profile, JSON.stringify(appState.profile));
-  if (allowCloud) writeCloudSnapshot().catch(() => {});
+  if (allowCloud) scheduleCloudWrite();
 }
 
 function persistRoutes(allowCloud = true) {
@@ -297,16 +297,48 @@ function persistRoutes(allowCloud = true) {
     .filter(entry => entry.source === 'hall' || shouldPersistEntry(entry))
     .map(serializeEntry);
   safeSetItem(APP_CONFIG.storageKeys.routes, JSON.stringify(persistedEntries));
-  if (allowCloud) writeCloudSnapshot().catch(() => {});
+  if (allowCloud) scheduleCloudWrite();
 }
 
 function persistAll() {
   persistProfile(false);
   persistRoutes(false);
-  writeCloudSnapshot().catch(() => {});
+  scheduleCloudWrite();
 }
 
+// Cloud-Schreiben wird entprellt: Mehrere Änderungen kurz hintereinander (z. B.
+// mehrfach +/−) ergeben einen Schreibvorgang statt je ~100 KB pro Klick.
+// Beim Verlassen der Seite wird ein ausstehender Schreibvorgang sofort gestartet.
+const CLOUD_WRITE_DELAY_MS = 1500;
+let _cloudWriteTimer = null;
+
+function scheduleCloudWrite() {
+  clearTimeout(_cloudWriteTimer);
+  if (FIREBASE_STATE.db && appState.currentUser && appState.cloudReady) {
+    appState.syncStatus = 'syncing';
+  }
+  _cloudWriteTimer = setTimeout(() => {
+    _cloudWriteTimer = null;
+    writeCloudSnapshot().catch(() => {});
+  }, CLOUD_WRITE_DELAY_MS);
+}
+
+function flushCloudWrite() {
+  if (!_cloudWriteTimer) return Promise.resolve();
+  clearTimeout(_cloudWriteTimer);
+  _cloudWriteTimer = null;
+  return writeCloudSnapshot().catch(() => {});
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushCloudWrite();
+});
+window.addEventListener('pagehide', flushCloudWrite);
+
 async function writeCloudSnapshot() {
+  // Ein direkter Aufruf (z. B. „Jetzt in Konto speichern“) ersetzt einen ausstehenden.
+  clearTimeout(_cloudWriteTimer);
+  _cloudWriteTimer = null;
   if (!FIREBASE_STATE.db || !appState.currentUser) {
     appState.syncStatus = 'local';
     renderSettingsModal();
