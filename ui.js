@@ -519,7 +519,8 @@ function appendEntryRow(row, entry, progressState, activeColumns) {
 
         const actions = document.createElement('div');
         actions.className = 'route-status-actions';
-        const vorstiegEligible = isVorstiegMandatory(entry) || isVorstiegOptional(entry);
+        // Zusatzrouten haben keine Seilnummer, daher sind dort alle Begehungsarten erlaubt.
+        const vorstiegEligible = entry.source === 'custom' || isVorstiegMandatory(entry) || isVorstiegOptional(entry);
         const selection = selectionFromEntry(entry);
         const redpointDoneInPriorCycle = (entry.cycleHistory || [])
           .some(h => h.status === 'done' && h.ascentType !== 'toprope');
