@@ -1,6 +1,21 @@
 let _dragSrcCol = null;
 
+// Version nur an einer Stelle pflegen (config.js) und hier in Footer und Einstellungen anzeigen.
+function renderAppVersion() {
+  const date = new Date(APP_BUILD_DATE + 'T00:00:00');
+  const valid = !Number.isNaN(date.getTime());
+  const longDate = valid ? new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'long', year: 'numeric' }).format(date) : APP_BUILD_DATE;
+  const shortDate = valid ? new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short', year: 'numeric' }).format(date) : APP_BUILD_DATE;
+  const footer = document.getElementById('footer-version');
+  if (footer) footer.textContent = `${APP_VERSION} · ${shortDate}`;
+  const current = document.getElementById('app-version-current');
+  if (current) current.textContent = APP_VERSION;
+  const currentDate = document.getElementById('app-version-date');
+  if (currentDate) currentDate.textContent = longDate;
+}
+
 function init() {
+  renderAppVersion();
   migrateLegacyStorage();
   appState.profile = loadProfile();
   appState.routeEntries = loadRouteEntries();
