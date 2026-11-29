@@ -700,11 +700,16 @@ function getTotalAttempts(entry) {
 function sortEntries(entries, sortBy, sortDir) {
   const dir = sortDir === 'desc' ? -1 : 1;
 
+  // Standard: neueste Routen zuerst, Einträge ohne Schraubdatum (z. B. Zusatzrouten) am Ende.
   if (!sortBy) {
     return [...entries].sort((left, right) => {
-      const ld = left.setDate || '￿';
-      const rd = right.setDate || '￿';
-      if (ld !== rd) return ld < rd ? -1 : 1;
+      const ld = left.setDate || '';
+      const rd = right.setDate || '';
+      if (ld !== rd) {
+        if (!ld) return 1;
+        if (!rd) return -1;
+        return ld > rd ? -1 : 1;
+      }
       const byGrade = Number(left.grade) - Number(right.grade);
       if (byGrade !== 0) return byGrade;
       return left.name.localeCompare(right.name, 'de', { sensitivity: 'base' });

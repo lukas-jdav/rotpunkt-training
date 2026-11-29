@@ -125,8 +125,12 @@ function bindEvents() {
     if (button.dataset.action === 'sort-column') {
       const col = button.dataset.col;
       const prefs = appState.profile.tablePrefs;
-      if (prefs.sortBy === col) {
-        prefs.sortDir = prefs.sortDir === 'asc' ? 'desc' : 'asc';
+      // Ohne gespeicherte Sortierung gilt „Datum, neueste zuerst“ als aktiv.
+      const currentSortBy = prefs.sortBy || 'setDate';
+      const currentSortDir = prefs.sortBy ? prefs.sortDir : 'desc';
+      if (currentSortBy === col) {
+        prefs.sortBy = col;
+        prefs.sortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
       } else {
         const sortOption = (APP_CONFIG.routeSortOptions || []).find(option => option.value === col);
         prefs.sortBy = col;

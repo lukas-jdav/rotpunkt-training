@@ -333,7 +333,7 @@ function renderRouteBoard(progressState) {
   const sortChips = document.createElement('div');
   sortChips.className = 'ascent-filter-chips';
   const activeSortBy = prefs.sortBy || 'setDate';
-  const activeSortDir = prefs.sortBy ? prefs.sortDir : 'asc';
+  const activeSortDir = prefs.sortBy ? prefs.sortDir : 'desc';
   (APP_CONFIG.routeSortOptions || []).forEach(option => {
     const active = activeSortBy === option.value;
     const button = document.createElement('button');
