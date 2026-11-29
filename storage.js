@@ -112,6 +112,17 @@ function mergeRouteArchiveRecords(existing, additions) {
   return [...byId.values()];
 }
 
+// Abgebaute Routen werden nur archiviert, wenn es dazu etwas zu merken gibt
+// (Begehung, Versuche oder Historie aus früheren Zyklen). Sonst wüchse das
+// Cloud-Dokument mit jeder abgebauten Route, ohne dass es angezeigt wird.
+function hasRouteActivity(route) {
+  return Boolean(route) && (
+    route.status === 'done'
+    || (route.attemptLog || []).length > 0
+    || (route.cycleHistory || []).length > 0
+  );
+}
+
 function archiveRemovedHallRoutes(entries) {
   const currentHallIds = new Set((HALL_ROUTE_ENTRIES || []).map(entry => String(entry.id || '').trim()).filter(Boolean));
   const activeEntries = [];
@@ -128,11 +139,13 @@ function archiveRemovedHallRoutes(entries) {
     );
 
     if (isRemovedHallRoute) {
-      removedEntries.push({
-        id: String(entry.id),
-        archivedAt: new Date().toISOString(),
-        route: { ...entry, source: 'hall', archived: true }
-      });
+      if (hasRouteActivity(entry)) {
+        removedEntries.push({
+          id: String(entry.id),
+          archivedAt: new Date().toISOString(),
+          route: { ...entry, source: 'hall', archived: true }
+        });
+      }
 
       if ((entry.status === 'done' || (entry.attemptLog || []).length > 0) && typeof createAscentArchiveRecord === 'function') {
         const ascentRecord = createAscentArchiveRecord(entry, appState.profile.currentCycle || 1);
@@ -143,7 +156,7 @@ function archiveRemovedHallRoutes(entries) {
     }
   });
 
-  if (!removedEntries.length) return activeEntries;
+  if (!removedEntries.length && !ascentArchiveAdditions.length) return activeEntries;
 
   const previousRouteArchiveLength = (appState.profile.routeArchive || []).length;
   appState.profile.routeArchive = mergeRouteArchiveRecords(
@@ -168,7 +181,7 @@ function archiveRemovedHallRoutes(entries) {
     persistProfile(false);
   }
 
-  console.info(`[route-archive] ${removedEntries.length} entfernte Hallenroute(n) archiviert.`);
+  if (removedEntries.length) console.info(`[route-archive] ${removedEntries.length} abgebaute Hallenroute(n) mit Aktivität archiviert.`);
   return activeEntries;
 }
 
@@ -196,7 +209,8 @@ function sanitizeProfile(profile) {
     includeEmpore: profile.includeEmpore !== false,
     currentCycle,
     ascentArchive: mergeAscentArchiveRecords(APP_CONFIG.defaultProfile.ascentArchive, profile.ascentArchive),
-    routeArchive: mergeRouteArchiveRecords(APP_CONFIG.defaultProfile.routeArchive || [], profile.routeArchive),
+    routeArchive: mergeRouteArchiveRecords(APP_CONFIG.defaultProfile.routeArchive || [], profile.routeArchive)
+      .filter(record => hasRouteActivity(record.route)),
     tablePrefs: sanitizeTablePrefs(profile.tablePrefs)
   };
 }

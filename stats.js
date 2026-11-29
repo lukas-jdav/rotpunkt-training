@@ -592,32 +592,29 @@ function renderStats() {
     </div>
   `;
 
-  const archivedEntries = appState.routeEntries
-    .filter(e => e.archived && e.status === 'done')
-    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
-  if (archivedEntries.length > 0) {
+  const archiveRows = getClimbingArchiveRows();
+  if (archiveRows.length > 0) {
     const archiveSection = document.createElement('div');
     archiveSection.className = 'section archive-section';
     archiveSection.innerHTML = `
       <details class="archive-details">
         <summary class="archive-summary">
           <span>Mein Kletter-Archiv</span>
-          <span class="archive-count">${archivedEntries.length} Route${archivedEntries.length !== 1 ? 'n' : ''} aus abgebauten Seilen</span>
+          <span class="archive-count">${archiveRows.length} Route${archiveRows.length !== 1 ? 'n' : ''} aus abgebauten Seilen</span>
         </summary>
-        <div class="archive-note">Abgeschlossene Routen, die nicht mehr in der Halle hängen.</div>
+        <div class="archive-note">Abgebaute Routen, auf denen du eine Begehung oder Versuche hattest.</div>
         <table class="archive-table">
-          <thead><tr><th>Datum</th><th>Grad</th><th>Route</th><th>Begehung</th></tr></thead>
+          <thead><tr><th>Datum</th><th>Grad</th><th>Route</th><th>Ergebnis</th></tr></thead>
           <tbody>
-            ${archivedEntries.map(e => `
+            ${archiveRows.map(row => `
               <tr>
-                <td>${escapeHtml(e.date ? formatDate(e.date) : '—')}</td>
-                <td><span class="route-grade-badge">${escapeHtml(e.grade)}</span></td>
+                <td>${escapeHtml(row.date ? formatDate(row.date) : (row.archivedDate ? 'abgebaut ' + formatDate(row.archivedDate) : '—'))}</td>
+                <td><span class="route-grade-badge">${escapeHtml(row.route.rawDifficulty || row.route.grade)}</span></td>
                 <td>
-                  <div class="route-name-main">${escapeHtml(e.name)}</div>
-                  ${getRouteLocationDisplay(e) ? `<div style="font-size:11px;color:var(--gray-400);">${escapeHtml(getRouteLocationDisplay(e))}</div>` : ''}
+                  <div class="route-name-main">${escapeHtml(row.route.name)}</div>
+                  ${getRouteLocationDisplay(row.route) ? `<div style="font-size:11px;color:var(--gray-400);">${escapeHtml(getRouteLocationDisplay(row.route))}</div>` : ''}
                 </td>
-                <td><span class="tracker-pill pill-${e.ascentType === 'flash' ? 'flash' : e.ascentType === 'toprope' ? 'toprope' : 'rotpunkt'}">${e.ascentType === 'flash' ? 'Flash' : e.ascentType === 'toprope' ? 'Toprope' : 'Rotpunkt'}</span></td>
+                <td>${renderArchiveResultBadge(row)}</td>
               </tr>
             `).join('')}
           </tbody>
@@ -626,6 +623,48 @@ function renderStats() {
     `;
     panel.appendChild(archiveSection);
   }
+}
+
+// Abgebaute Routen aus profile.routeArchive (plus ältere, als archived markierte
+// Einträge) mit dem besten bekannten Ergebnis.
+function getClimbingArchiveRows() {
+  const fromArchive = (appState.profile.routeArchive || [])
+    .map(record => ({ route: record.route, archivedAt: record.archivedAt }));
+  const legacy = appState.routeEntries
+    .filter(entry => entry.archived && hasRouteActivity(entry))
+    .map(entry => ({ route: entry, archivedAt: '' }));
+
+  return [...fromArchive, ...legacy]
+    .filter(item => item.route && hasRouteActivity(item.route))
+    .map(({ route, archivedAt }) => {
+      const doneHistory = (route.cycleHistory || []).filter(history => history.status === 'done');
+      const lastDone = doneHistory[doneHistory.length - 1];
+      const attempts = [
+        ...(route.attemptLog || []),
+        ...(route.cycleHistory || []).flatMap(history => history.attempts || [])
+      ].reduce((total, session) => total + (Number(session.count) || 0), 0);
+
+      let result = 'attempted';
+      let date = getLatestAttemptDate(route.attemptLog);
+      if (route.status === 'done') {
+        result = route.ascentType || 'rotpunkt';
+        date = route.date || date;
+      } else if (lastDone) {
+        result = lastDone.ascentType || 'rotpunkt';
+        date = lastDone.date || date;
+      }
+      return { route, result, date, attempts, archivedDate: String(archivedAt || '').slice(0, 10) };
+    })
+    .sort((left, right) => (right.date || right.archivedDate).localeCompare(left.date || left.archivedDate));
+}
+
+function renderArchiveResultBadge(row) {
+  if (row.result === 'attempted') {
+    return `<span class="tracker-pill pill-projekt">Versucht${row.attempts ? ` (${row.attempts}×)` : ''}</span>`;
+  }
+  const labels = { rotpunkt: 'Rotpunkt', flash: 'Flash', toprope: 'Toprope' };
+  const type = labels[row.result] ? row.result : 'rotpunkt';
+  return `<span class="tracker-pill pill-${type}">${labels[type]}</span>`;
 }
 
 function renderAscentRow(label, count, total, pillClass, barColor) {
