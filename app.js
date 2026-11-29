@@ -317,6 +317,13 @@ function bindEvents() {
     renderApp();
   });
 
+  ui.settingsIncludeEmpore.addEventListener('change', event => {
+    appState.profile.includeEmpore = event.target.checked;
+    persistProfile();
+    initGradeFilter();
+    renderApp();
+  });
+
   ui.settingsTheme.addEventListener('change', event => {
     applyTheme(event.target.value);
     saveTheme(event.target.value);

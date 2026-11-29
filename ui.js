@@ -73,6 +73,7 @@ function renderSettingsModal() {
   ui.settingsStartGrade.value = appState.profile.startGrade;
   ui.settingsRedpointMaxGrade.value = appState.profile.redpointMaxGrade || APP_CONFIG.defaultProfile.redpointMaxGrade;
   ui.settingsVorstiegOnly.checked = appState.profile.vorstiegOnly;
+  ui.settingsIncludeEmpore.checked = appState.profile.includeEmpore !== false;
   ui.settingsTheme.value = getCurrentTheme();
   ui.settingsLoginStatus.textContent = appState.currentUser
     ? (appState.currentUser.displayName || appState.currentUser.email || 'Angemeldet')
@@ -132,9 +133,12 @@ function renderMetrics(computed) {
   if (ui.roadmapTitle) {
     ui.roadmapTitle.textContent = 'Roadmap ' + roadmapGrades[0] + '–' + roadmapGrades[roadmapGrades.length - 1];
   }
-  ui.roadmapMeta.textContent = appState.profile.vorstiegOnly
+  const emporeNote = appState.profile.includeEmpore !== false
+    ? ' Empore-Routen sind optional und zählen nicht für die Freischaltung.'
+    : ' Empore-Routen sind ausgeblendet.';
+  ui.roadmapMeta.textContent = (appState.profile.vorstiegOnly
     ? 'Roadmap mit Vorstieg-Fokus. Optionale Linien werden separat markiert.'
-    : 'Roadmap bis maximal einen Hauptgrad über deinem Rotpunkt-Maximum.';
+    : 'Roadmap bis maximal einen Hauptgrad über deinem Rotpunkt-Maximum.') + emporeNote;
 }
 
 // ── Roadmap ───────────────────────────────────────────────────────────────────
@@ -244,13 +248,8 @@ function renderRouteBoard(progressState) {
   const trackedEntries = getTrackedEntries();
   const allFiltered = getFilteredEntries();
 
-  const useOptionalSplit = appState.profile.vorstiegOnly;
-  const filteredEntries = useOptionalSplit
-    ? allFiltered.filter(e => !isVorstiegOptional(e))
-    : allFiltered;
-  const optionalEntries = useOptionalSplit
-    ? allFiltered.filter(e => isVorstiegOptional(e))
-    : [];
+  const filteredEntries = allFiltered.filter(e => !isOptionalRoute(e));
+  const optionalEntries = allFiltered.filter(e => isOptionalRoute(e));
 
   ui.routeBoard.innerHTML = '';
   if (ui.routeFilterMeta) ui.routeFilterMeta.innerHTML = '';
@@ -271,7 +270,7 @@ function renderRouteBoard(progressState) {
 
   const meta = document.createElement('div');
   meta.className = 'route-table-meta';
-  meta.textContent = filteredEntries.length + ' von ' + trackedEntries.length + ' Routen sichtbar';
+  meta.textContent = allFiltered.length + ' von ' + trackedEntries.length + ' Routen sichtbar';
 
   const colMgrBtn = document.createElement('button');
   colMgrBtn.type = 'button';
@@ -321,7 +320,7 @@ function renderRouteBoard(progressState) {
   sortRow.appendChild(sortChips);
   shell.appendChild(sortRow);
 
-  if (!filteredEntries.length) {
+  if (!allFiltered.length) {
     const empty = document.createElement('div');
     empty.className = 'tracker-empty';
     empty.textContent = 'Keine Route passt aktuell zu deinem Filter.';
@@ -472,7 +471,8 @@ function renderRouteBoard(progressState) {
   if (optionalEntries.length > 0) {
     const separator = document.createElement('tr');
     separator.className = 'route-section-separator';
-    separator.innerHTML = `<td colspan="${activeColumns.length}" class="route-section-label">Optionale Routen · Seil 51–56</td>`;
+    const optionalLabel = optionalEntries.every(isEmporeRoute) ? 'Optionale Routen · Empore' : 'Optionale Routen';
+    separator.innerHTML = `<td colspan="${activeColumns.length}" class="route-section-label">${optionalLabel}</td>`;
     tbody.appendChild(separator);
 
     optionalEntries.forEach(entry => {
@@ -646,7 +646,7 @@ function appendEntryRow(row, entry, progressState, activeColumns) {
           <div class="route-name-main">
             ${escapeHtml(entry.name)}
             ${isRouteNew(entry) ? '<span class="badge-new">Neu</span>' : ''}
-            ${appState.profile.vorstiegOnly && isVorstiegOptional(entry) ? '<span class="route-optional-badge">Optional</span>' : ''}
+            ${isOptionalRoute(entry) ? '<span class="route-optional-badge">Optional</span>' : ''}
           </div>
           ${locationDisplay ? `<div class="route-name-sub">${escapeHtml(locationDisplay)}</div>` : ''}
           ${setMetaDisplay ? `<div class="route-name-sub">${escapeHtml(setMetaDisplay)}</div>` : ''}

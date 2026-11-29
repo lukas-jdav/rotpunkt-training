@@ -51,6 +51,7 @@ const ui = {
   settingsStartGrade: document.getElementById('settings-start-grade'),
   settingsRedpointMaxGrade: document.getElementById('settings-redpoint-max-grade'),
   settingsVorstiegOnly: document.getElementById('settings-vorstieg-only'),
+  settingsIncludeEmpore: document.getElementById('settings-include-empore'),
   settingsTheme: document.getElementById('settings-theme'),
   settingsLoginStatus: document.getElementById('settings-login-status'),
   settingsSyncStatus: document.getElementById('settings-sync-status'),

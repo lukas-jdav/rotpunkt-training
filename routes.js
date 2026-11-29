@@ -470,6 +470,22 @@ function isVorstiegOptional(entry) {
   return rope !== null && inRanges(rope, APP_CONFIG.vorstiegOptionalRanges);
 }
 
+// ── Empore ────────────────────────────────────────────────────────────────────
+
+function isEmporeRoute(entry) {
+  return /Empore/i.test(String(entry && entry.location || ''));
+}
+
+// Optionale Routen werden angezeigt, zählen aber nicht für die Grad-Freischaltung.
+function isOptionalRoute(entry) {
+  return isVorstiegOptional(entry) || isEmporeRoute(entry);
+}
+
+function isRequiredRoute(entry) {
+  if (isOptionalRoute(entry)) return false;
+  return !appState.profile.vorstiegOnly || isVorstiegMandatory(entry);
+}
+
 // ── Tracking-Queries ──────────────────────────────────────────────────────────
 
 function isTrackedGrade(grade) {
@@ -504,6 +520,7 @@ function getTrackedEntries() {
   return appState.routeEntries.filter(entry => {
     if (entry.archived) return false;
     if (!isTrackedGrade(entry.grade)) return false;
+    if (appState.profile.includeEmpore === false && isEmporeRoute(entry)) return false;
     if (!appState.profile.vorstiegOnly) return true;
     return isVorstiegMandatory(entry) || isVorstiegOptional(entry);
   });
@@ -526,6 +543,7 @@ function getGradeSummaries() {
         flash: 0,
         toprope: 0,
         open: 0,
+        requiredTotal: 0,
         requiredOpen: 0,
         optionalTotal: 0,
         optionalDone: 0
@@ -535,17 +553,20 @@ function getGradeSummaries() {
     const summary = accumulator[entry.grade];
     summary.total += 1;
 
-    if (isVorstiegOptional(entry)) summary.optionalTotal += 1;
+    const optional = isOptionalRoute(entry);
+    const required = isRequiredRoute(entry);
+    if (optional) summary.optionalTotal += 1;
+    if (required) summary.requiredTotal += 1;
 
     if (entry.status === 'done') {
       summary.done += 1;
       if (entry.ascentType === 'toprope') summary.toprope += 1;
       else if (entry.ascentType === 'flash') summary.flash += 1;
       else summary.rotpunkt += 1;
-      if (isVorstiegOptional(entry)) summary.optionalDone += 1;
+      if (optional) summary.optionalDone += 1;
     } else {
       summary.open += 1;
-      if (isVorstiegMandatory(entry)) summary.requiredOpen += 1;
+      if (required) summary.requiredOpen += 1;
     }
 
     return accumulator;
@@ -567,8 +588,10 @@ function getProgressState(summaries) {
     };
   }
 
-  const effectiveOpen = summary => appState.profile.vorstiegOnly ? summary.requiredOpen : summary.open;
-  const isIncomplete = summary => appState.profile.vorstiegOnly ? summary.requiredOpen > 0 : summary.done < summary.total;
+  // Nur Pflichtrouten entscheiden über die Freischaltung; optionale Routen
+  // (Empore, optionale Vorstiegsseile) zählen nicht mit.
+  const effectiveOpen = summary => summary.requiredOpen;
+  const isIncomplete = summary => summary.requiredOpen > 0;
 
   const firstIncompleteIndex = summaries.findIndex(isIncomplete);
 

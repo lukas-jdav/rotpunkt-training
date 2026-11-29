@@ -193,6 +193,7 @@ function sanitizeProfile(profile) {
     startGrade,
     redpointMaxGrade,
     vorstiegOnly: Boolean(profile.vorstiegOnly),
+    includeEmpore: profile.includeEmpore !== false,
     currentCycle,
     ascentArchive: mergeAscentArchiveRecords(APP_CONFIG.defaultProfile.ascentArchive, profile.ascentArchive),
     routeArchive: mergeRouteArchiveRecords(APP_CONFIG.defaultProfile.routeArchive || [], profile.routeArchive),
