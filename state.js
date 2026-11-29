@@ -11,7 +11,10 @@ const appState = {
   authReady: false,
   cloudReady: false,
   _colPanelOpen: false,
-  expandedRouteIds: new Set()
+  expandedRouteIds: new Set(),
+  // Routen, deren Status gerade geändert wurde: bleiben sichtbar, auch wenn sie nicht
+  // mehr zum Statusfilter passen – bis der Filter geändert wird.
+  stickyRouteIds: new Set()
 };
 
 const FIREBASE_STATE = {

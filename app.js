@@ -29,6 +29,7 @@ function init() {
 }
 
 function initGradeFilter() {
+  clearStickyRoutes();
   appState.filters.grades = getFocusFilterGrades();
 }
 
@@ -70,11 +71,13 @@ function bindEvents() {
   });
 
   ui.routeSearch.addEventListener('input', event => {
+    clearStickyRoutes();
     appState.filters.search = event.target.value.trim().toLowerCase();
     renderRouteBoard(getComputedState().progressState);
   });
 
   ui.routeStatusFilter.addEventListener('change', event => {
+    clearStickyRoutes();
     appState.filters.status = event.target.value;
     renderRouteBoard(getComputedState().progressState);
   });
@@ -414,6 +417,7 @@ function closeSettingsModal() {
 }
 
 function applyFilterPreset(preset) {
+  clearStickyRoutes();
   appState.filters.search = '';
   ui.routeSearch.value = '';
 
@@ -459,8 +463,11 @@ function updateEntryStatus(entryId, selection) {
 
   persistRoutes();
 
-  // Komplett neu rendern, damit Kennzahlen, Roadmap, Freischaltung und Filter
-  // sofort zum neuen Status passen.
+  // Geänderte Route bleibt sichtbar, auch wenn sie nicht mehr zum Statusfilter passt
+  // (z. B. „Noch offen“ → Rotpunkt), bis der Filter gewechselt wird.
+  appState.stickyRouteIds.add(entryId);
+
+  // Komplett neu rendern, damit Kennzahlen, Roadmap und Freischaltung sofort passen.
   renderApp();
 
   const toastMessages = {

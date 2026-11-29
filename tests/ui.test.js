@@ -72,3 +72,20 @@ test('Handy-Liste: aufgeklappte Route bleibt nach Statusänderung aufgeklappt', 
   assert.ok(row.classList.contains('route-row-toprope'));
   assert.equal(run(`toggleRouteExpanded('${id}')`), false);
 });
+
+test('Geänderte Route bleibt im Filter „Noch offen“ sichtbar, bis der Filter wechselt', () => {
+  const { run, w, $ } = loadApp();
+  run("applyFilterPreset('projects')"); // Status „Noch offen“
+  const id = firstRequiredRoute(run).id;
+  const visible = () => Boolean(w.document.querySelector(`tr[data-entry-id="${id}"]`));
+  assert.ok(visible());
+  run(`toggleRouteExpanded('${id}'); updateEntryStatus('${id}', 'rotpunkt')`);
+  assert.ok(visible(), 'nach Rotpunkt noch sichtbar');
+  run(`changeAttempts('${id}', 1)`);
+  assert.ok(visible(), 'nach Versuch noch sichtbar');
+  assert.ok(w.document.querySelector(`tr[data-entry-id="${id}"]`).classList.contains('is-expanded'));
+  const select = $('#route-status-filter');
+  select.value = 'open';
+  select.dispatchEvent(new w.Event('change'));
+  assert.equal(visible(), false, 'nach Filterwechsel ausgeblendet');
+});

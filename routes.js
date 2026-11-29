@@ -767,7 +767,12 @@ function getFocusFilterGrades(progressState = getComputedState().progressState) 
   return grades;
 }
 
+function clearStickyRoutes() {
+  appState.stickyRouteIds.clear();
+}
+
 function toggleGradeFilter(value) {
+  clearStickyRoutes();
   if (value === 'all') {
     appState.filters.grades = [];
     return;
@@ -796,7 +801,9 @@ function getFilteredEntries() {
       || entry.routesetter.toLowerCase().includes(searchTerm);
 
     const matchesGrade = selectedGrades.length === 0 || selectedGrades.includes(entry.grade);
-    const matchesStatus = statusFilter === 'all' || selectionFromEntry(entry) === statusFilter;
+    const matchesStatus = statusFilter === 'all'
+      || selectionFromEntry(entry) === statusFilter
+      || appState.stickyRouteIds.has(entry.id);
 
     return matchesSearch && matchesGrade && matchesStatus;
   });
