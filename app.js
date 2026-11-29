@@ -442,7 +442,7 @@ function changeAttempts(entryId, delta) {
     } else {
       const next = Math.max(0, log[idx].count + delta);
       if (next === 0) log.splice(idx, 1);
-      else log[idx] = { date: today, count: next };
+      else log[idx] = { ...log[idx], count: next };
       newTotal = next;
     }
     return { ...entry, attemptLog: log, updatedAt: Date.now() };
