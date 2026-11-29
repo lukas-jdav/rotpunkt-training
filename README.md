@@ -11,18 +11,19 @@ Die App kann direkt im Browser ueber `index.html` geoeffnet werden.
 - `index.html` startet die App fuer GitHub Pages und lokal.
 - `legacy-redirect.html` ist ein Alt-Link und leitet auf die aktuelle App in `index.html` weiter.
 - `tivoli-routes-data.js` enthaelt die Routendaten.
-- `data/latest-route-sync.json` und `data/latest-route-sync.js` enthalten die letzte Route-Aenderung als Feed fuer App-Benachrichtigungen.
+- `data/latest-route-sync.json` und `data/latest-route-sync.js` enthalten das Ergebnis des letzten Abgleichs (Zeitpunkt, Anzahl Routen, Aenderungen). Die App zeigt daraus den letzten Abgleich in der Karte „Routen-Sync“.
+- `route-sync.js` startet den Sync-Workflow aus der App heraus.
 - `data/snapshots/` enthaelt die datierten CSV-Snapshots der letzten Tivoli-Imports.
 - `scripts/sync-tivoli-routes.mjs` synchronisiert die Tivoli-Routen aus der oeffentlichen 8a.nu-Topo-Seite.
 
 ## Routen-Sync
 
-Die Routendaten koennen mit Node aktualisiert werden:
+Die Routendaten koennen mit Node aktualisiert werden (Jina-Key als Umgebungsvariable `JINA_API_KEY`):
 
-`node scripts/sync-tivoli-routes.mjs`
+`node --import ./scripts/sync-tivoli-globals.mjs scripts/sync-tivoli-routes.mjs`
 
 Der Sync liest die oeffentliche 8a.nu-Topo-Seite fuer Tivoli aus, aktualisiert `tivoli-routes-data.js` und schreibt bei Aenderungen einen aktuellen CSV-Snapshot nach `data/snapshots/tivoli-routes-YYYY-MM-DD.csv`.
-Zusatzlich erzeugt der Sync einen kleinen Aenderungs-Feed in `data/latest-route-sync.json` und `data/latest-route-sync.js`, damit die App neue, aktualisierte und archivierte Routen als Hinweis anzeigen kann.
+Zusaetzlich schreibt der Sync eine Zusammenfassung (neue, geaenderte und abgebaute Routen) nach `data/latest-route-sync.json` und `data/latest-route-sync.js`.
 
 Fuer GitHub gibt es ausserdem den Workflow `.github/workflows/sync-tivoli-routes.yml`, der den Sync jeden Montag um 8 Uhr (Winterzeit) ausfuehrt und Aenderungen automatisch nach `main` committed.
 
@@ -38,10 +39,9 @@ Der Workflow verarbeitet die Datei automatisch, aktualisiert die Routendaten und
 
 `node --import ./scripts/sync-tivoli-globals.mjs scripts/sync-tivoli-routes.mjs --from-file pfad/zur/seite.html`
 
-## Benachrichtigungen
+## Neue Routen und manueller Start
 
-Die App zeigt die letzten Tivoli-Routen-Aenderungen direkt im Dashboard an.
-Optional koennen im Einstellungsdialog Browser-Benachrichtigungen aktiviert werden. Diese melden neue Sync-Ergebnisse, solange die App in einem Browser-Tab geoeffnet ist.
+Das Dashboard zeigt alle Routen, die in den letzten 28 Tagen geschraubt wurden, im Bereich „Neue Routen“. Abgebaute Routen verschwinden aus der Liste, der Fortschritt darauf bleibt im Archiv erhalten.
 
 In der App kann der gleiche Workflow zusaetzlich manuell ueber die Karte „Routen-Sync“ im Einstellungsdialog ausgeloest werden. Dafuer wird ein Fine-grained GitHub-Token (nur fuer dieses Repository, Berechtigung „Actions: Read and write“) lokal im Browser gespeichert.
 
