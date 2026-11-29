@@ -64,18 +64,21 @@ function normalizeHallGrade(value) {
   return match ? match[0] : '';
 }
 
+// Umrechnung UIAA → französische Skala nach gängiger Umrechnungstabelle (z. B. Bergwelten)
+// (z. B. 6 ≈ 5c, 7 ≈ 6b, 8 ≈ 7a, 9 ≈ 7c). Zwischengrade wie 7+/8- haben eigene Werte.
 const _UIAA_TO_FRENCH = {
   '3': '3', '4-': '3+', '4': '4a', '4+': '4c',
-  '5-': '5a', '5': '5b', '5+': '5c',
-  '6-': '6a', '6': '6b', '6+': '6c',
-  '7-': '7a', '7': '7b', '7+': '7c',
-  '8-': '8a', '8': '8b', '8+': '8c',
-  '9-': '9a', '9': '9b', '9+': '9c',
-  '10-': '9c+', '10': '9c+'
+  '5-': '5a', '5': '5a+', '5+': '5b',
+  '6-': '5b+', '6': '5c', '6+': '6a',
+  '7-': '6a+', '7': '6b', '7+': '6b+', '7+/8-': '6c',
+  '8-': '6c+', '8': '7a', '8+': '7a+', '8+/9-': '7b',
+  '9-': '7b+', '9': '7c', '9+': '7c+', '9+/10-': '8a',
+  '10-': '8a+', '10': '8b', '10+': '8b+'
 };
 
 function toFrenchGrade(uiaa) {
   const key = String(uiaa || '').trim();
+  if (_UIAA_TO_FRENCH[key]) return _UIAA_TO_FRENCH[key];
   if (key.includes('/')) {
     const parts = key.split('/');
     const f = parts.map(p => _UIAA_TO_FRENCH[p.trim()]).filter(Boolean);
