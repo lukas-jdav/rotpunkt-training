@@ -107,17 +107,39 @@ function renderSettingsModal() {
 
 // ── Metrics (Status-Tab) ──────────────────────────────────────────────────────
 
+function formatRequiredOptional(requiredDone, requiredTotal, optionalDone, optionalTotal) {
+  const required = requiredTotal ? `${requiredDone} von ${requiredTotal} Pflicht` : 'Keine Pflichtrouten';
+  return optionalTotal ? `${required} · ${optionalDone} von ${optionalTotal} optional` : required;
+}
+
 function renderMetrics(computed) {
-  const { trackedEntries, progressState } = computed;
+  const { trackedEntries, summaries, progressState } = computed;
 
-  const completedRoutes = trackedEntries.filter(entry => entry.status === 'done').length;
-  const openRoutes = trackedEntries.length - completedRoutes;
-  const progressPercent = trackedEntries.length ? Math.round((completedRoutes / trackedEntries.length) * 100) : 0;
+  // Pflichtrouten entscheiden über die Freischaltung, optionale (z. B. Empore) nicht.
+  // Deshalb werden beide getrennt gezählt.
+  const sum = key => summaries.reduce((total, summary) => total + (summary[key] || 0), 0);
+  const requiredTotal = sum('requiredTotal');
+  const requiredDone = requiredTotal - sum('requiredOpen');
+  const optionalTotal = sum('optionalTotal');
+  const optionalDone = sum('optionalDone');
+  const progressPercent = requiredTotal ? Math.round((requiredDone / requiredTotal) * 100) : 0;
 
+  const current = progressState.current;
   ui.focusGradeValue.textContent = progressState.focusText;
   ui.focusGradeNote.textContent = progressState.focusNote;
-  ui.metricOpenRoutes.textContent = String(openRoutes);
-  ui.metricDoneRoutes.textContent = String(completedRoutes);
+  if (current) {
+    const optionalOpen = current.optionalTotal - current.optionalDone;
+    ui.metricOpenRoutes.textContent = String(current.requiredOpen);
+    ui.metricOpenText.textContent = `Pflichtrouten in Grad ${current.grade}`
+      + (optionalOpen ? ` · dazu ${optionalOpen} optionale` : '') + '.';
+    ui.metricDoneRoutes.textContent = String(current.requiredTotal - current.requiredOpen);
+    ui.metricDoneText.textContent = `von ${current.requiredTotal} Pflichtrouten in Grad ${current.grade}.`;
+  } else {
+    ui.metricOpenRoutes.textContent = '0';
+    ui.metricOpenText.textContent = 'Keine offenen Pflichtrouten.';
+    ui.metricDoneRoutes.textContent = String(requiredDone);
+    ui.metricDoneText.textContent = 'Pflichtrouten insgesamt abgehakt.';
+  }
   ui.metricNextGrade.textContent = progressState.next ? progressState.next.grade : '–';
   ui.unlockMessage.textContent = progressState.unlockText;
   ui.unlockPill.textContent = progressState.canStartNext && progressState.next
@@ -125,7 +147,7 @@ function renderMetrics(computed) {
     : (progressState.current ? 'Aktuell in Bearbeitung' : 'Alles erledigt');
 
   ui.overallProgressLabel.textContent = trackedEntries.length
-    ? completedRoutes + ' von ' + trackedEntries.length + ' Routen abgeschlossen'
+    ? formatRequiredOptional(requiredDone, requiredTotal, optionalDone, optionalTotal) + ' abgeschlossen'
     : 'Noch keine Routen im Board';
 
   ui.overallProgressHint.textContent = progressState.progressHint;
@@ -152,15 +174,19 @@ function renderRoadmap(summaries, progressState) {
   getRoadmapGrades().forEach(grade => {
     const card = document.createElement('div');
     const state = getRoadmapState(grade, progressState, summaries);
-    const summary = summariesByGrade.get(grade) || { total: 0, done: 0 };
-    const completion = summary.total ? Math.round((summary.done / summary.total) * 100) : 0;
+    const summary = summariesByGrade.get(grade)
+      || { total: 0, done: 0, requiredTotal: 0, requiredOpen: 0, optionalTotal: 0, optionalDone: 0 };
+    const requiredDone = summary.requiredTotal - summary.requiredOpen;
+    const completion = summary.requiredTotal
+      ? Math.round((requiredDone / summary.requiredTotal) * 100)
+      : (summary.total ? Math.round((summary.done / summary.total) * 100) : 0);
 
     card.className = 'roadmap-card ' + state;
     card.innerHTML = `
       <div class="roadmap-grade">${grade}</div>
       <div class="roadmap-state">${getRoadmapStateLabel(state)}</div>
       <div class="roadmap-bar"><span style="width:${completion}%"></span></div>
-      <p>${summary.total ? `${summary.done} von ${summary.total} erledigt` : 'Noch keine Route im aktuellen Filterbereich'}</p>
+      <p>${summary.total ? formatRequiredOptional(requiredDone, summary.requiredTotal, summary.optionalDone, summary.optionalTotal) : 'Noch keine Route im aktuellen Filterbereich'}</p>
     `;
     ui.roadmapGrid.appendChild(card);
   });

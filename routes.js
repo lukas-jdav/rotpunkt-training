@@ -660,7 +660,7 @@ function getRoadmapState(grade, progressState, summaries) {
     return 'locked';
   }
 
-  if (summariesByGrade.has(String(grade)) && summariesByGrade.get(String(grade)).done === summariesByGrade.get(String(grade)).total) {
+  if (summariesByGrade.has(String(grade)) && summariesByGrade.get(String(grade)).requiredOpen === 0) {
     return 'done';
   }
 

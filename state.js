@@ -40,6 +40,8 @@ const ui = {
   focusGradeNote: document.getElementById('focus-grade-note'),
   metricOpenRoutes: document.getElementById('metric-open-routes'),
   metricDoneRoutes: document.getElementById('metric-done-routes'),
+  metricOpenText: document.getElementById('metric-open-text'),
+  metricDoneText: document.getElementById('metric-done-text'),
   metricNextGrade: document.getElementById('metric-next-grade'),
   unlockMessage: document.getElementById('unlock-message'),
   unlockPill: document.getElementById('unlock-pill'),
