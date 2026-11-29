@@ -138,9 +138,22 @@ async function signInWithGoogle() {
   }
 
   try {
-    await firebase.auth().signInWithPopup(provider);
+    await FIREBASE_STATE.auth.signInWithPopup(provider);
   } catch (error) {
     console.error('Popup-Login:', error);
+    const code = error && error.code ? String(error.code) : '';
+    if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      // Popups werden v. a. auf iOS oft blockiert – dann auf Redirect ausweichen.
+      // Das Ergebnis wertet getRedirectResult() in initFirebase() aus.
+      try {
+        await FIREBASE_STATE.auth.signInWithRedirect(provider);
+        return;
+      } catch (redirectError) {
+        console.error('Redirect-Login:', redirectError);
+        showAuthError(getReadableAuthError(redirectError));
+        return;
+      }
+    }
     showAuthError(getReadableAuthError(error));
   }
 }
