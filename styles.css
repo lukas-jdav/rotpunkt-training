@@ -11,6 +11,7 @@
 
   :root {
     --brand-green: #006633;
+    --brand-green-text: #006633;
     --brand-green-light: #E8F4EC;
     --brand-green-border: #B3D9C2;
     --accent: #E8401A;
@@ -137,7 +138,7 @@
     align-items: center;
     justify-content: center;
     background: var(--gray-50);
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     border: 1px solid var(--gray-200);
     flex-shrink: 0;
   }
@@ -194,7 +195,7 @@
   }
   .auth-sync {
     font-size: var(--font-size-small);
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     min-width: 90px;
     text-align: right;
   }
@@ -221,7 +222,7 @@
   }
 
   .tab-btn.active {
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     border-bottom-color: var(--brand-green);
   }
 
@@ -233,7 +234,7 @@
     margin: 0 0 10px;
     padding-bottom: 5px;
     border-bottom: 1px solid var(--brand-green-border);
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     font-size: var(--font-size-section);
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -286,7 +287,7 @@
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     margin-bottom: 6px;
   }
 
@@ -300,7 +301,7 @@
     padding: 6px 10px;
     border-radius: 999px;
     background: var(--brand-green-light);
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     border: 1px solid var(--brand-green-border);
     font-size: 12px;
     font-weight: 700;
@@ -399,7 +400,7 @@
   .roadmap-card.done { border-color: var(--brand-green-border); background: var(--brand-green-light); }
   .roadmap-card.done .roadmap-state {
     background: rgba(255,255,255,.75);
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     border-color: var(--brand-green-border);
   }
 
@@ -540,7 +541,7 @@
   .grade-filter-btn.active {
     background: var(--brand-green-light);
     border-color: var(--brand-green-border);
-    color: var(--brand-green);
+    color: var(--brand-green-text);
   }
 
   .grade-filter-btn.all.active {
@@ -652,7 +653,7 @@
     vertical-align: middle;
   }
   .col-sort-btn:hover { color: var(--gray-700); }
-  .col-sort-btn.active { color: var(--brand-green); }
+  .col-sort-btn.active { color: var(--brand-green-text); }
   .route-table th[data-col="grad"] { width: 1px; padding-left: 0; padding-right: 0; }
   .route-table th[data-col="aktionen"],
   .route-table th[data-col="infos"] { width: 1px; }
@@ -775,9 +776,9 @@
   }
 
   .route-mini-badge { padding: 6px 8px; background: var(--gray-100); color: var(--gray-600); border: 1px solid var(--gray-200); }
-  .route-grade-badge { flex-direction: column; justify-content: center; min-width: 22px; padding: 6px 8px; background: var(--brand-green-light); color: var(--brand-green); border: 1px solid var(--brand-green-border); }
+  .route-grade-badge { flex-direction: column; justify-content: center; min-width: 22px; padding: 6px 8px; background: var(--brand-green-light); color: var(--brand-green-text); border: 1px solid var(--brand-green-border); }
   .tracker-pill { gap: 6px; padding: 4px 8px; }
-  .pill-rotpunkt { background: var(--brand-green-light); color: var(--brand-green); border: 1px solid var(--brand-green-border); }
+  .pill-rotpunkt { background: var(--brand-green-light); color: var(--brand-green-text); border: 1px solid var(--brand-green-border); }
   .pill-toprope { background: var(--blue-light); color: var(--blue); border: 1px solid var(--blue-border); }
   .pill-flash { background: var(--accent-light); color: var(--accent); border: 1px solid var(--accent-border); }
   .pill-projekt { background: var(--yellow-light); color: #A36A08; border: 1px solid var(--yellow-border); }
@@ -827,7 +828,7 @@
   .status-btn.active.status-open { background: var(--yellow-light); border-color: var(--yellow-border); color: #A36A08; }
   .status-btn.active.status-toprope { background: var(--blue-light); border-color: var(--blue-border); color: var(--blue); }
   .status-btn.active.status-flash { background: var(--accent-light); border-color: var(--accent-border); color: var(--accent); }
-  .status-btn.active.status-rotpunkt { background: var(--brand-green-light); border-color: var(--brand-green-border); color: var(--brand-green); }
+  .status-btn.active.status-rotpunkt { background: var(--brand-green-light); border-color: var(--brand-green-border); color: var(--brand-green-text); }
   .status-btn.is-disabled-placeholder {
     background: var(--gray-50);
     border-color: var(--gray-200);
@@ -884,7 +885,7 @@
   }
 
   .form-feedback.show { display: block; }
-  .feedback-success { background: var(--brand-green-light); border: 1px solid var(--brand-green-border); color: var(--brand-green); }
+  .feedback-success { background: var(--brand-green-light); border: 1px solid var(--brand-green-border); color: var(--brand-green-text); }
   .feedback-error { background: var(--accent-light); border: 1px solid var(--accent-border); color: var(--accent); }
 
   .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -909,7 +910,7 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     font-size: 15px;
     font-weight: 700;
     margin-bottom: 6px;
@@ -969,7 +970,7 @@
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .06em;
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     background: rgba(14,139,76,.08);
     border-radius: 4px;
     padding: 1px 6px;
@@ -1138,6 +1139,7 @@
     --gray-400: #778091;
     --gray-600: #CDD0D9;
     --gray-800: #F1F3F8;
+    --brand-green-text: #6FD39A;
     --brand-green-light: #091E14;
     --brand-green-border: #175430;
     --accent-light: #200C06;
@@ -1214,7 +1216,7 @@
   [data-theme="dark"] .grade-filter-btn.active {
     background: rgba(14, 139, 76, .20);
     border-color: var(--brand-green);
-    color: var(--brand-green);
+    color: var(--brand-green-text);
   }
 
   [data-theme="dark"] .route-meta-link {
@@ -1598,7 +1600,7 @@
   .attempt-hist-date { color: var(--gray-400); font-size: 11px; text-align: left; }
   .attempt-hist-count { color: var(--gray-600); font-weight: 600; text-align: center; }
   .attempt-hist-tag {
-    color: var(--brand-green);
+    color: var(--brand-green-text);
     font-size: 11px;
     font-weight: 700;
     text-align: right;
@@ -1856,7 +1858,7 @@
   .settings-card .tracker-actions { flex-wrap: wrap; }
   .route-sync-hint { margin-top: 10px !important; font-size: 13px; }
   .route-sync-hint a,
-  #route-sync-status a { color: var(--brand-green); font-weight: 600; }
+  #route-sync-status a { color: var(--brand-green-text); font-weight: 600; }
   [data-theme="dark"] .route-sync-hint a,
   [data-theme="dark"] #route-sync-status a { color: #6fd39a; }
   [data-theme="dark"] #route-sync-status.feedback-success { color: #8fe0b0; }
