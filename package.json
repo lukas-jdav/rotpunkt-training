@@ -1,0 +1,11 @@
+{
+  "name": "rotpunkt-training",
+  "private": true,
+  "description": "Rotpunkt-Trainings-App – Tests (die App selbst braucht keinen Build-Schritt)",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^24.1.3"
+  }
+}

@@ -53,10 +53,19 @@ app.js              init(), bindEvents(), Event-Handler
 tivoli-routes-data.js   Rohdaten der Hallenkletterrouten (CSV als JS-Konstante)
 fonts/              IBM Plex Sans als woff2 (lokal, keine Google Fonts)
 vendor/firebase/    Firebase-Compat-SDK 10.12.2 (lokal, kein gstatic.com)
+tests/              Tests mit node:test + jsdom (lädt die App wie im Browser)
+package.json        Nur für die Tests (jsdom), kein Build-Schritt für die App
 ```
 
 Beim Seitenaufruf sollen keine Verbindungen zu Drittanbietern entstehen. Neue Schriften,
 Bibliotheken oder Bilder werden deshalb lokal ins Repo gelegt, nicht per CDN eingebunden.
+
+## Tests
+
+- Vor jedem Push `npm test` ausführen (einmalig `npm install` für jsdom).
+- Neue Logik in `routes.js`, `storage.js` oder `auth.js` bekommt einen Test in `tests/`.
+- `tests/helpers.js` lädt die App-Skripte in der Reihenfolge aus `index.html` und bietet einen Fake für Firebase.
+- Es gibt bewusst keinen Test-Workflow in GitHub Actions (siehe CI / Deployment).
 
 ## CI / Deployment
 
