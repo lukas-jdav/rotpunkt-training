@@ -70,20 +70,6 @@
     margin-top: 10px;
   }
 
-  .org-tag {
-    font-size: var(--font-size-small);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--dav-green);
-    margin-bottom: 4px;
-  }
-
-  .header-side-text {
-    color: var(--gray-400);
-    font-size: var(--font-size-label);
-  }
-
   .header-title {
     margin: 0;
     font-size: var(--font-size-title);
@@ -554,20 +540,9 @@
 
   .route-table-shell { overflow: hidden; }
 
-  .route-table-head {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 16px;
-    border-bottom: 1px solid var(--gray-100);
-    background: linear-gradient(180deg,#fbfcfc 0%, #f4f7f5 100%);
-  }
-
   .route-table-meta { color: var(--gray-400); font-size: 13px; }
 
   .route-filter-meta { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-  .route-table-head-right { display: flex; align-items: center; gap: 10px; }
 
   .route-grade-row,
   .route-sort-row {
@@ -611,16 +586,6 @@
     letter-spacing: 0.05em;
     color: var(--gray-400);
     margin-bottom: 6px;
-  }
-
-  .col-mgr-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: var(--gray-700);
-    cursor: pointer;
-    user-select: none;
   }
 
   .route-table-wrap { overflow-x: auto; }
@@ -677,16 +642,12 @@
   }
   .col-sort-btn:hover { color: var(--gray-700); }
   .col-sort-btn.active { color: var(--dav-green); }
-
-  .col-numeric, .col-date { white-space: nowrap; }
   .route-table th[data-col="grad"] { width: 1px; padding-left: 0; padding-right: 0; }
   .route-table th[data-col="aktionen"],
   .route-table th[data-col="infos"] { width: 1px; }
   .route-table th[data-col="route"] { width: 100%; }
   .col-grad { width: 1px; white-space: nowrap; text-align: center; }
   .col-infos { }
-  .route-attempts-badge { font-weight: 700; color: var(--gray-700); }
-  .route-date-text { color: var(--gray-600); font-size: 13px; }
 
   .route-table tbody td {
     padding: 12px var(--route-col-gap, 15px);
@@ -706,9 +667,8 @@
   .route-row-rotpunkt { background: #fbfefb; }
 
   .route-name-main { font-weight: 700; }
-  .route-name-sub, .route-notes-text, .route-location-text, .route-lock-note { color: var(--gray-600); font-size: 13px; }
+  .route-name-sub, .route-location-text, .route-lock-note { color: var(--gray-600); font-size: 13px; }
   .route-name-sub { margin-top: 4px; }
-  .route-notes-text { margin-top: 6px; }
   .route-lock-note { margin-top: 4px; text-align: center; }
   .route-cycle-note { margin-top: 4px; text-align: center; font-size: 11px; color: var(--gray-400); font-style: italic; }
   .aktionen-inner .route-lock-note,
@@ -829,7 +789,6 @@
   }
 
   .route-color-chip { gap: 5px; }
-  .route-colors { display: inline-flex; align-items: center; gap: 6px; }
   .grade-french { opacity: 0.65; font-weight: 500; }
   .route-meta-link {
     display: inline-flex; align-items: center; justify-content: center; border-radius: 999px;
@@ -839,37 +798,6 @@
     min-height: 25px; box-sizing: border-box;
   }
   .route-meta-link:hover { text-decoration: underline; }
-
-  .route-quick-toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 10px;
-    border-radius: 999px;
-    border: 1px solid var(--gray-200);
-    background: var(--gray-50);
-    color: var(--gray-600);
-    font-size: 12px;
-    font-weight: 600;
-  }
-
-  .route-quick-toggle.checked {
-    background: var(--dav-green-light);
-    border-color: var(--dav-green-border);
-    color: var(--dav-green);
-  }
-
-  .route-quick-toggle.locked {
-    background: var(--gray-100);
-    color: var(--gray-400);
-  }
-
-  .route-quick-toggle input {
-    width: 15px;
-    height: 15px;
-    margin: 0;
-    accent-color: var(--dav-green);
-  }
 
   .status-btn {
     border-radius: 999px;
@@ -952,8 +880,7 @@
 
   .info-block p,
   .info-block ul,
-  .gloss-def,
-  .gloss-note {
+  .gloss-def {
     margin: 0;
     color: var(--gray-600);
   }
@@ -978,14 +905,6 @@
   }
 
   .gloss-en { color: var(--gray-400); font-size: 12px; font-weight: 500; }
-
-  .gloss-note {
-    margin-top: 7px;
-    padding: 7px 11px;
-    border-radius: 8px;
-    background: var(--dav-green-light);
-    color: var(--dav-green);
-  }
 
   .footer {
     margin-top: 28px;
@@ -1310,7 +1229,6 @@
     color: white;
   }
 
-  [data-theme="dark"] .route-table-head,
   [data-theme="dark"] .route-grade-row,
   [data-theme="dark"] .route-sort-row,
   [data-theme="dark"] .route-table thead th {
@@ -1318,7 +1236,6 @@
   }
 
   [data-theme="dark"] .col-mgr-panel { background: var(--gray-100); border-color: var(--gray-200); }
-  [data-theme="dark"] .col-mgr-item { color: var(--gray-600); }
   [data-theme="dark"] .col-sort-btn { color: var(--gray-400); }
   [data-theme="dark"] .col-sort-btn:hover { color: var(--gray-600); }
 
@@ -1531,10 +1448,6 @@
     background: linear-gradient(90deg, #2563EB 0%, #93C5FD 100%);
   }
 
-  .stats-week-bar--location {
-    background: linear-gradient(90deg, var(--dav-green) 0%, #6EE7B7 100%);
-  }
-
   .trend-badge {
     font-size: 13px;
     font-weight: 600;
@@ -1696,95 +1609,6 @@
   }
 
 /* ── Route-Sync-Hinweise ─────────────────────────────────────────────────── */
-
-.route-sync-notice {
-  padding: 0 40px;
-  margin-top: 18px;
-}
-
-.route-sync-card {
-  background: linear-gradient(135deg, rgba(14, 139, 76, 0.11), rgba(14, 139, 76, 0.03));
-  border: 1px solid rgba(14, 139, 76, 0.22);
-  border-radius: 24px;
-  padding: 22px 24px;
-  box-shadow: var(--shadow);
-}
-
-.route-sync-card-live {
-  border-color: rgba(37, 99, 235, 0.3);
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(14, 139, 76, 0.06));
-}
-
-.route-sync-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.route-sync-title {
-  margin: 6px 0 0;
-  font-size: clamp(22px, 2.4vw, 30px);
-  line-height: 1.05;
-}
-
-.route-sync-subtitle {
-  margin: 10px 0 0;
-  color: var(--gray-600);
-  font-size: 14px;
-}
-
-.route-sync-list {
-  margin: 18px 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 10px;
-}
-
-.route-sync-list li {
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.7);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  padding: 12px 14px;
-  color: var(--gray-800);
-  font-size: 14px;
-}
-
-.route-sync-empty {
-  margin: 18px 0 0;
-  color: var(--gray-600);
-  font-size: 14px;
-}
-
-.route-sync-actions {
-  margin-top: 18px;
-}
-
-[data-theme="dark"] .route-sync-card {
-  background: linear-gradient(135deg, rgba(14, 139, 76, 0.16), rgba(15, 23, 42, 0.82));
-  border-color: rgba(122, 198, 157, 0.28);
-}
-
-[data-theme="dark"] .route-sync-card-live {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(15, 23, 42, 0.88));
-  border-color: rgba(147, 197, 253, 0.34);
-}
-
-[data-theme="dark"] .route-sync-subtitle,
-[data-theme="dark"] .route-sync-empty {
-  color: var(--gray-400);
-}
-
-[data-theme="dark"] .route-sync-list li {
-  background: rgba(15, 23, 42, 0.5);
-  border-color: rgba(148, 163, 184, 0.16);
-  color: var(--gray-800);
-}
-
-[data-theme="dark"] .route-sync-list li strong {
-  color: #fff;
-}
 
 /* ── Neu-Badge ───────────────────────────────────────────────────────────── */
 
@@ -1985,19 +1809,6 @@
 /* Spinner */
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.btn-spinner {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border: 2px solid currentColor;
-  border-top-color: transparent;
-  border-radius: 50%;
-  animation: spin 0.6s linear infinite;
-  vertical-align: middle;
-  margin-right: 6px;
-  opacity: 0.7;
-}
-
 /* Confirm dialog */
 .confirm-card {
   width: min(100%, 400px);
@@ -2028,21 +1839,6 @@
 .danger-btn:hover { background: #b91c1c; }
 
 [data-theme="dark"] .confirm-text { color: var(--gray-400); }
-
-@media (max-width: 720px) {
-  .route-sync-notice {
-    padding: 0 18px;
-  }
-
-  .route-sync-card {
-    border-radius: 18px;
-    padding: 18px;
-  }
-
-  .route-sync-card-head {
-    flex-direction: column;
-  }
-}
 
   /* Routen-Sync-Karte */
   .settings-card .settings-field { margin-top: 12px; }
