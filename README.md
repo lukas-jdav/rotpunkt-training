@@ -43,7 +43,7 @@ Der Workflow verarbeitet die Datei automatisch, aktualisiert die Routendaten und
 Die App zeigt die letzten Tivoli-Routen-Aenderungen direkt im Dashboard an.
 Optional koennen im Einstellungsdialog Browser-Benachrichtigungen aktiviert werden. Diese melden neue Sync-Ergebnisse, solange die App in einem Browser-Tab geoeffnet ist.
 
-In der App kann der gleiche Workflow zusaetzlich manuell ueber den Einstellungsdialog ausgelost werden. Dafuer wird ein GitHub-Token lokal im Browser gespeichert.
+In der App kann der gleiche Workflow zusaetzlich manuell ueber die Karte „Routen-Sync“ im Einstellungsdialog ausgeloest werden. Dafuer wird ein Fine-grained GitHub-Token (nur fuer dieses Repository, Berechtigung „Actions: Read and write“) lokal im Browser gespeichert.
 
 ## GitHub
 

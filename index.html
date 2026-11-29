@@ -390,9 +390,38 @@
       </div>
 
       <div class="settings-card">
+        <h3>Routen-Sync</h3>
+        <div class="cloud-status-line">
+          <div class="cloud-status-label">Letzter Abgleich</div>
+          <div id="route-sync-last" class="cloud-status-value">–</div>
+        </div>
+        <div class="cloud-status-line">
+          <div class="cloud-status-label">Automatisch</div>
+          <div class="cloud-status-value">Montags 8 Uhr</div>
+        </div>
+        <div class="cloud-status-line">
+          <div class="cloud-status-label">Zugang</div>
+          <div id="route-sync-token-state" class="cloud-status-value">Kein Token hinterlegt</div>
+        </div>
+        <div class="settings-field">
+          <label for="route-sync-token">GitHub-Token</label>
+          <input id="route-sync-token" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+          <div class="field-help">Fine-grained Token nur für das Repository „rotpunkt-training“ mit der Berechtigung „Actions: Read and write“. Wird nur in diesem Browser gespeichert.</div>
+        </div>
+        <div class="tracker-actions">
+          <button id="route-sync-trigger" type="button" class="secondary-btn" disabled>Routen jetzt aktualisieren</button>
+          <button id="route-sync-reload" type="button" class="secondary-btn" hidden>Seite neu laden</button>
+          <button id="route-sync-token-clear" type="button" class="secondary-btn" hidden>Token entfernen</button>
+        </div>
+        <div id="route-sync-status" class="form-feedback" role="status" aria-live="polite"></div>
+        <p class="route-sync-hint">Ohne Token: <a id="route-sync-github-link" href="#" target="_blank" rel="noreferrer noopener">Workflow auf GitHub öffnen ↗</a> und dort „Run workflow“ wählen.</p>
+      </div>
+
+      <div class="settings-card">
         <h3>Version &amp; Verlauf</h3>
-        <p class="version-current">Aktuelle Version: <strong>v2.9.1</strong> · 29. November 2026</p>
+        <p class="version-current">Aktuelle Version: <strong>v2.10.0</strong> · 29. November 2026</p>
         <ul class="version-list">
+          <li><span class="version-tag">v2.10.0</span> <span class="version-date">Nov 2026</span> Routen-Sync direkt aus den Einstellungen starten · Anzeige des letzten Abgleichs · automatischer Sync nur noch montags</li>
           <li><span class="version-tag">v2.9.1</span> <span class="version-date">Nov 2026</span> Login führt lokalen Fortschritt mit der Cloud zusammen · Lesefehler überschreibt keine Cloud-Daten mehr · Dashboard aktualisiert sich sofort nach Statusänderung · Notizen bleiben beim Zählen erhalten · Rotpunkt/Flash für Zusatzrouten · Redirect-Login bei blockiertem Popup · Sync- und Speicherfehler werden angezeigt</li>
           <li><span class="version-tag">v2.9.0</span> <span class="version-date">Nov 2026</span> Empore-Routen in den Einstellungen ein- oder ausblendbar · Empore-Routen sind optional und zählen nicht für die Grad-Freischaltung</li>
           <li><span class="version-tag">v2.8.0</span> <span class="version-date">Apr 2026</span> Notizen pro Versuchs-Session · Escape schließt alle Modals · Filter-Presets zeigen aktiven Zustand</li>
@@ -435,7 +464,7 @@
 
 <div class="footer">
   <span>Konzept: Andi · App: Lukas</span>
-  <span class="footer-version">v2.9.1 · 29. Nov 2026</span>
+  <span class="footer-version">v2.10.0 · 29. Nov 2026</span>
 </div>
 
 
@@ -464,6 +493,7 @@
 <script src="auth.js"></script>
 <script src="stats.js"></script>
 <script src="ui.js"></script>
+<script src="route-sync.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

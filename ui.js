@@ -82,6 +82,7 @@ function renderSettingsModal() {
   ui.settingsStorageStatus.textContent = getTrackedEntryCount() + ' Routen im aktiven Speicher';
   ui.settingsCloudSave.disabled = !appState.currentUser || appState.syncStatus === 'syncing';
   ui.settingsCycleLabel.textContent = String(appState.profile.currentCycle || 1);
+  if (typeof renderRouteSyncCard === 'function') renderRouteSyncCard();
   if (ui.settingsCycleArchive) {
     const cycleSummaries = getPastMesoCycleSummaries();
     const highestPastCycle = cycleSummaries[0]?.cycle || 0;

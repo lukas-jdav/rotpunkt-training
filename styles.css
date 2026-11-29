@@ -450,7 +450,8 @@
   .field-group input,
   .field-group select,
   .field-group textarea,
-  .settings-field select {
+  .settings-field select,
+  .settings-field input {
     width: 100%;
     padding: 10px 12px;
     border-radius: 10px;
@@ -464,7 +465,8 @@
   .field-group input:focus,
   .field-group select:focus,
   .field-group textarea:focus,
-  .settings-field select:focus {
+  .settings-field select:focus,
+  .settings-field input:focus {
     outline: none;
     border-color: var(--dav-green);
     box-shadow: 0 0 0 3px rgba(0,102,51,.12);
@@ -1264,6 +1266,7 @@
   [data-theme="dark"] .field-group select,
   [data-theme="dark"] .field-group textarea,
   [data-theme="dark"] .settings-field select,
+  [data-theme="dark"] .settings-field input,
   [data-theme="dark"] .auth-signin-btn,
   [data-theme="dark"] .auth-signout-btn,
   [data-theme="dark"] .secondary-btn,
@@ -2040,3 +2043,14 @@
     flex-direction: column;
   }
 }
+
+  /* Routen-Sync-Karte */
+  .settings-card .settings-field { margin-top: 12px; }
+  .settings-card .tracker-actions { flex-wrap: wrap; }
+  .route-sync-hint { margin-top: 10px !important; font-size: 13px; }
+  .route-sync-hint a,
+  #route-sync-status a { color: var(--dav-green); font-weight: 600; }
+  [data-theme="dark"] .route-sync-hint a,
+  [data-theme="dark"] #route-sync-status a { color: #6fd39a; }
+  [data-theme="dark"] #route-sync-status.feedback-success { color: #8fe0b0; }
+  [data-theme="dark"] #route-sync-status.feedback-error { color: #ffb4a3; }

@@ -42,6 +42,7 @@ storage.js          localStorage + Firestore-Sync
 auth.js             Firebase Auth
 stats.js            Statistik-Berechnung + Render
 ui.js               Alle render*-Funktionen, appendEntryRow()
+route-sync.js       Manueller Start des Routen-Sync-Workflows über die GitHub-API
 app.js              init(), bindEvents(), Event-Handler
 tivoli-routes-data.js   Rohdaten der Hallenkletterrouten (CSV als JS-Konstante)
 ```

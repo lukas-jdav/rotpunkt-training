@@ -341,6 +341,7 @@ function bindEvents() {
   });
 
   ui.settingsResetProgress.addEventListener('click', resetProgressSafely);
+  bindRouteSyncEvents();
   ui.settingsNewCycle.addEventListener('click', startNewMesoCycleSafely);
 }
 
