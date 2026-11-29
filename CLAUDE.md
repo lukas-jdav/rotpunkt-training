@@ -1,4 +1,10 @@
-# JDAV Rotpunkt-Training — Projektregeln für Claude
+# Rotpunkt-Training — Projektregeln für Claude
+
+## Projektcharakter
+
+- Die App ist ein **privates Projekt von Lukas** und wird nicht im Namen der JDAV, des DAV oder der Sektion Aachen erstellt.
+- In UI-Texten, Seitentiteln, Doku und Commit-Nachrichten keine Vereins- oder Sektionsbezeichnungen verwenden.
+- Ausgenommen sind technische Bezeichner, die sich ohne Datenverlust nicht ändern lassen: GitHub-Account `lukas-jdav`, Firebase-Projekt `jdav-rotpunkt-training`, localStorage-Schlüssel `jdavRotpunkt.*`.
 
 ## Git-Workflow
 

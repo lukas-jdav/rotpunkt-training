@@ -1,6 +1,6 @@
-# JDAV Aachen Rotpunkt-Trainings-App
+# Rotpunkt-Trainings-App
 
-Statische Web-App fuer das Rotpunkt-Trainingskonzept der JDAV Aachen.
+Statische Web-App fuer ein Rotpunkt-Trainingskonzept. Privates Projekt von Lukas, kein Angebot eines Vereins oder einer Sektion.
 
 ## Lokal oeffnen
 
