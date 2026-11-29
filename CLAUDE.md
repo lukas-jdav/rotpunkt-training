@@ -67,5 +67,6 @@ Bibliotheken oder Bilder werden deshalb lokal ins Repo gelegt, nicht per CDN ein
 ## Versionierung
 
 - Version und Datum in `config.js` (`APP_VERSION`, `APP_BUILD_DATE`) pflegen
+- In `index.html` das `?v=` an `styles.css` und den App-Skripten auf die neue Version setzen (Cache-Busting nach Deploy)
 - Footer in `index.html` (`footer-version`-Span) manuell anpassen
 - Changelog-Eintrag in der "Version & Verlauf"-Karte im Settings-Modal (`index.html`)

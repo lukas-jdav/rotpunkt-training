@@ -14,7 +14,7 @@
   } catch (error) {}
 })();
 </script>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2.11.0">
 <script src="vendor/firebase/firebase-app-compat.js"></script>
 <script src="vendor/firebase/firebase-auth-compat.js"></script>
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
@@ -483,17 +483,18 @@
   </div>
 </div>
 
+<!-- Routendaten ohne ?v=: werden vom Sync-Workflow unabhängig von der App-Version aktualisiert. -->
 <script src="tivoli-routes-data.js"></script>
 <script src="data/latest-route-sync.js"></script>
-<script src="config.js"></script>
-<script src="utils.js"></script>
-<script src="routes.js"></script>
-<script src="state.js"></script>
-<script src="storage.js"></script>
-<script src="auth.js"></script>
-<script src="stats.js"></script>
-<script src="ui.js"></script>
-<script src="route-sync.js"></script>
-<script src="app.js"></script>
+<script src="config.js?v=2.11.0"></script>
+<script src="utils.js?v=2.11.0"></script>
+<script src="routes.js?v=2.11.0"></script>
+<script src="state.js?v=2.11.0"></script>
+<script src="storage.js?v=2.11.0"></script>
+<script src="auth.js?v=2.11.0"></script>
+<script src="stats.js?v=2.11.0"></script>
+<script src="ui.js?v=2.11.0"></script>
+<script src="route-sync.js?v=2.11.0"></script>
+<script src="app.js?v=2.11.0"></script>
 </body>
 </html>
