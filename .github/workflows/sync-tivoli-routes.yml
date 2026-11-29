@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '15 3 * * *'
   workflow_dispatch:
+  # Manueller Import ohne API-Key: gespeicherte 8a.nu-Seite (HTML) nach
+  # data/import/ hochladen – der Workflow verarbeitet sie und löscht sie danach.
+  push:
+    branches: [main]
+    paths: ['data/import/**']
 
 permissions:
   contents: write
@@ -32,21 +37,37 @@ jobs:
           JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
         run: |
           set -o pipefail
-          node --import ./scripts/sync-tivoli-globals.mjs scripts/sync-tivoli-routes.mjs | tee sync-output.log
+          ARGS=()
+          if [ "${{ github.event_name }}" = "push" ]; then
+            shopt -s nullglob nocaseglob
+            IMPORT_FILES=(data/import/*.html data/import/*.htm)
+            if [ ${#IMPORT_FILES[@]} -eq 0 ]; then
+              echo "Keine HTML-Datei in data/import/ gefunden." | tee sync-output.log
+              exit 0
+            fi
+            echo "Manueller Import aus: ${IMPORT_FILES[0]}"
+            ARGS=(--from-file "${IMPORT_FILES[0]}")
+          fi
+          node --import ./scripts/sync-tivoli-globals.mjs scripts/sync-tivoli-routes.mjs "${ARGS[@]}" | tee sync-output.log
 
       - name: Show git status
         run: git status --short
 
       - name: Commit and push changes
         run: |
-          if git diff --quiet --exit-code; then
+          git add README.md scripts/sync-tivoli-routes.mjs scripts/sync-tivoli-globals.mjs tivoli-routes-data.js data/latest-route-sync.json data/latest-route-sync.js data/snapshots/tivoli-routes-*.csv
+          # Verarbeitete Import-Dateien wieder entfernen.
+          if [ "${{ github.event_name }}" = "push" ] && [ -d data/import ]; then
+            git rm -r -q --ignore-unmatch data/import
+          fi
+
+          if git diff --cached --quiet; then
             echo "No route changes detected."
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add README.md scripts/sync-tivoli-routes.mjs scripts/sync-tivoli-globals.mjs tivoli-routes-data.js data/latest-route-sync.json data/latest-route-sync.js data/snapshots/tivoli-routes-*.csv
           git commit -m "Sync Tivoli routes"
           git push
 

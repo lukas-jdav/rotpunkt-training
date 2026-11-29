@@ -24,7 +24,8 @@ main().catch(error => {
 });
 
 async function main() {
-  const { html, sourceName } = await fetchSourceHtml();
+  const importFile = getImportFileArgument();
+  const { html, sourceName } = importFile ? await readImportedHtml(importFile) : await fetchSourceHtml();
   const extracted = extractRoutes(html);
   const routes = extracted.map(normalizeRoute).filter(Boolean).sort(compareRoutes);
 
@@ -102,6 +103,30 @@ async function main() {
     ...(jsChanged ? [path.basename(jsDataPath), path.basename(csvSnapshotPath)] : []),
     ...(metadataChanged ? [path.basename(syncMetadataJsonPath), path.basename(syncMetadataJsPath)] : [])
   ], sourceName });
+}
+
+// Manueller Import ohne API-Key: Die 8a.nu-Seite wird im eigenen Browser geöffnet
+// (dort besteht man die Cloudflare-Prüfung normal), als HTML gespeichert und hier
+// eingelesen: node scripts/sync-tivoli-routes.mjs --from-file pfad/zur/seite.html
+function getImportFileArgument() {
+  const index = process.argv.indexOf('--from-file');
+  if (index !== -1) {
+    const value = process.argv[index + 1];
+    if (!value) throw new Error('--from-file braucht einen Dateipfad.');
+    return value;
+  }
+  return String(process.env.SYNC_IMPORT_FILE || '').trim();
+}
+
+async function readImportedHtml(filePath) {
+  const html = await readFile(path.resolve(filePath), 'utf8');
+  const probe = extractRoutes(html);
+  if (probe.length < MIN_ROUTE_COUNT) {
+    throw new Error(`In ${path.basename(filePath)} wurden nur ${probe.length} Routen erkannt. Bitte die Seite „${SOURCE_URL}“ vollständig laden und als „Webseite, nur HTML“ speichern.`);
+  }
+  const sourceName = `Manueller Import (${path.basename(filePath)})`;
+  console.log(`[sync-tivoli-routes] Datenquelle: ${sourceName} (${probe.length} Routen erkannt, ${Math.round(html.length / 1024)} KB)`);
+  return { html, sourceName };
 }
 
 async function fetchSourceHtml() {

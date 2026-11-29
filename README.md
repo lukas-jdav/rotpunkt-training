@@ -26,6 +26,18 @@ Zusatzlich erzeugt der Sync einen kleinen Aenderungs-Feed in `data/latest-route-
 
 Fuer GitHub gibt es ausserdem den Workflow `.github/workflows/sync-tivoli-routes.yml`, der den Sync taeglich ausfuehrt und Aenderungen automatisch nach `main` committed.
 
+8a.nu schuetzt die Seite inzwischen mit einer Cloudflare-Pruefung, direkte Abrufe aus GitHub Actions werden abgelehnt. Der automatische Abruf laeuft deshalb ueber Jina Reader und braucht das Repository-Secret `JINA_API_KEY`. Schlaegt der Sync fehl, legt der Workflow ein Issue „Tivoli-Routen-Sync fehlgeschlagen“ an.
+
+### Manueller Import (ohne API-Key)
+
+1. Die Seite https://www.8a.nu/gyms/badminton-kletterhalle-tivoli/topos/sportclimbing im eigenen Browser oeffnen und warten, bis die Routenliste geladen ist.
+2. Mit Strg+S als „Webseite, nur HTML“ speichern.
+3. Die Datei auf GitHub nach `data/import/` hochladen („Add file“ → „Upload files“, im Pfad `data/import/` angeben) und direkt nach `main` committen.
+
+Der Workflow verarbeitet die Datei automatisch, aktualisiert die Routendaten und loescht die Import-Datei wieder. Lokal geht das auch mit:
+
+`node --import ./scripts/sync-tivoli-globals.mjs scripts/sync-tivoli-routes.mjs --from-file pfad/zur/seite.html`
+
 ## Benachrichtigungen
 
 Die App zeigt die letzten Tivoli-Routen-Aenderungen direkt im Dashboard an.
