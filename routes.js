@@ -813,21 +813,6 @@ function statusFromSelection(value) {
   return { status: 'open', ascentType: '' };
 }
 
-function getRouteStatusMeta(entry) {
-  const selection = selectionFromEntry(entry);
-  if (selection === 'toprope') return { label: 'Toprope', pillClass: 'pill-toprope' };
-  if (selection === 'flash') return { label: 'Flash', pillClass: 'pill-flash' };
-  if (selection === 'rotpunkt') return { label: 'Rotpunkt', pillClass: 'pill-rotpunkt' };
-  return { label: 'Noch offen', pillClass: 'pill-projekt' };
-}
-
-function getRouteDateLabel(entry) {
-  if (entry.status === 'done' && entry.date) return 'Abgehakt am ' + formatDate(entry.date);
-  if (entry.setDate) return 'Geschraubt am ' + formatDate(entry.setDate);
-  if (entry.date) return 'Eingetragen am ' + formatDate(entry.date);
-  return 'Ohne Datum';
-}
-
 function sameRoute(left, right) {
   return left.grade === right.grade
     && left.name.trim().toLowerCase() === right.name.trim().toLowerCase()
