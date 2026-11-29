@@ -24,7 +24,7 @@ Die Routendaten koennen mit Node aktualisiert werden:
 Der Sync liest die oeffentliche 8a.nu-Topo-Seite fuer Tivoli aus, aktualisiert `tivoli-routes-data.js` und schreibt bei Aenderungen einen aktuellen CSV-Snapshot nach `data/snapshots/tivoli-routes-YYYY-MM-DD.csv`.
 Zusatzlich erzeugt der Sync einen kleinen Aenderungs-Feed in `data/latest-route-sync.json` und `data/latest-route-sync.js`, damit die App neue, aktualisierte und archivierte Routen als Hinweis anzeigen kann.
 
-Fuer GitHub gibt es ausserdem den Workflow `.github/workflows/sync-tivoli-routes.yml`, der den Sync taeglich ausfuehrt und Aenderungen automatisch nach `main` committed.
+Fuer GitHub gibt es ausserdem den Workflow `.github/workflows/sync-tivoli-routes.yml`, der den Sync jeden Montag um 8 Uhr (Winterzeit) ausfuehrt und Aenderungen automatisch nach `main` committed.
 
 8a.nu schuetzt die Seite inzwischen mit einer Cloudflare-Pruefung, direkte Abrufe aus GitHub Actions werden abgelehnt. Der automatische Abruf laeuft deshalb ueber Jina Reader und braucht das Repository-Secret `JINA_API_KEY`. Schlaegt der Sync fehl, legt der Workflow ein Issue „Tivoli-Routen-Sync fehlgeschlagen“ an.
 

@@ -2,7 +2,9 @@ name: Sync Tivoli Routes
 
 on:
   schedule:
-    - cron: '15 3 * * *'
+    # Montags 07:00 UTC = 08:00 Uhr deutscher Winterzeit (Sommerzeit: 09:00 Uhr).
+    # GitHub kann geplante Läufe verzögern.
+    - cron: '0 7 * * 1'
   workflow_dispatch:
   # Manueller Import ohne API-Key: gespeicherte 8a.nu-Seite (HTML) nach
   # data/import/ hochladen – der Workflow verarbeitet sie und löscht sie danach.
