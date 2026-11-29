@@ -44,7 +44,7 @@ function computeStats() {
   for (let offset = 7; offset >= 0; offset--) {
     const d = new Date(today);
     d.setDate(today.getDate() - offset * 7);
-    const key = getISOWeekKey(d.toISOString().slice(0, 10));
+    const key = getISOWeekKey(toLocalDateValue(d));
     if (key && !recentWeeks.includes(key)) recentWeeks.push(key);
   }
 
@@ -110,7 +110,7 @@ function computeStats() {
   const avgPerWeek = activeWeeks > 0 ? (totalDone / activeWeeks).toFixed(1) : '—';
 
   // Trend: current week vs average of prior 4 weeks
-  const currentWeekKey = getISOWeekKey(today.toISOString().slice(0, 10));
+  const currentWeekKey = getISOWeekKey(toLocalDateValue(today));
   const currentWeekCount = completedByWeek[currentWeekKey] || 0;
   const prior4 = recentWeeks.slice(-5, -1); // 4 weeks before current
   const prior4Avg = prior4.length > 0

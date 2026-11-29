@@ -13,10 +13,13 @@ function formatDate(dateString) {
   return new Intl.DateTimeFormat('de-DE', { dateStyle: 'medium' }).format(parsedDate);
 }
 
+function toLocalDateValue(date) {
+  const timezoneOffset = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - timezoneOffset).toISOString().slice(0, 10);
+}
+
 function getTodayValue() {
-  const now = new Date();
-  const timezoneOffset = now.getTimezoneOffset() * 60000;
-  return new Date(now.getTime() - timezoneOffset).toISOString().slice(0, 10);
+  return toLocalDateValue(new Date());
 }
 
 function parseCsvLine(line) {
