@@ -63,6 +63,7 @@ test('Umschalt-Buttons haben aria-pressed', async () => {
 
 test('Handy-Liste: aufgeklappte Route bleibt nach Statusänderung aufgeklappt', () => {
   const { run, w } = loadApp();
+  run("applyFilterPreset('all')"); // sonst verschwindet die Route nach dem Abhaken aus dem Filter „Noch offen“
   const id = firstRequiredRoute(run).id;
   assert.equal(run(`toggleRouteExpanded('${id}')`), true);
   run(`updateEntryStatus('${id}', 'toprope')`);
