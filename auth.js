@@ -26,6 +26,22 @@ function clearAuthError() {
   if (existing) existing.remove();
 }
 
+const AUTH_REDIRECT_FLAG_KEY = 'jdavRotpunkt.authRedirectPending';
+
+function setRedirectPendingFlag() {
+  try { sessionStorage.setItem(AUTH_REDIRECT_FLAG_KEY, '1'); } catch (error) {}
+}
+
+function consumeRedirectPendingFlag() {
+  try {
+    const pending = sessionStorage.getItem(AUTH_REDIRECT_FLAG_KEY) === '1';
+    sessionStorage.removeItem(AUTH_REDIRECT_FLAG_KEY);
+    return pending;
+  } catch (error) {
+    return false;
+  }
+}
+
 function initFirebase() {
   try {
     if (!window.firebase || APP_CONFIG.firebaseConfig.apiKey === 'DEINE_API_KEY') {
@@ -37,7 +53,9 @@ function initFirebase() {
     FIREBASE_STATE.db = firebase.firestore();
     appState.authReady = true;
 
-    FIREBASE_STATE.auth.getRedirectResult()
+    // Nur nach einer Redirect-Anmeldung auswerten: getRedirectResult() lädt einen
+    // Frame von firebaseapp.com und soll ohne Login keine Verbindung zu Google aufbauen.
+    if (consumeRedirectPendingFlag()) FIREBASE_STATE.auth.getRedirectResult()
       .then(result => {
         if (result && result.user) {
           appState.currentUser = result.user;
@@ -170,6 +188,7 @@ async function signInWithGoogle() {
       // Popups werden v. a. auf iOS oft blockiert – dann auf Redirect ausweichen.
       // Das Ergebnis wertet getRedirectResult() in initFirebase() aus.
       try {
+        setRedirectPendingFlag();
         await FIREBASE_STATE.auth.signInWithRedirect(provider);
         return;
       } catch (redirectError) {
