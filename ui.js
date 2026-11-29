@@ -515,6 +515,7 @@ function appendEntryRow(row, entry, progressState, activeColumns) {
       }
 
       case 'aktionen': {
+        td.className = 'col-aktionen';
         const wrapper = document.createElement('div');
         wrapper.className = 'aktionen-inner';
 
@@ -642,6 +643,7 @@ function appendEntryRow(row, entry, progressState, activeColumns) {
         break;
 
       case 'route': {
+        td.className = 'col-route';
         const locationDisplay = getRouteLocationDisplay(entry);
         const setMetaDisplay = getRouteSetMetaDisplay(entry);
         td.innerHTML = `

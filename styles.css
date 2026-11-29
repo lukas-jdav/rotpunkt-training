@@ -1861,3 +1861,36 @@
   [data-theme="dark"] #route-sync-status a { color: #6fd39a; }
   [data-theme="dark"] #route-sync-status.feedback-success { color: #8fe0b0; }
   [data-theme="dark"] #route-sync-status.feedback-error { color: #ffb4a3; }
+
+/* Routenliste auf dem Handy: jede Zeile als Karte.
+   Oben Grad + Routenname, darunter Seil/Farben/Link, unten die Aktionen.
+   Die Spaltenreihenfolge aus den Tabelleneinstellungen gilt nur am Desktop. */
+@media (max-width: 600px) {
+  .route-table { min-width: 0; display: block; }
+  .route-table thead { display: none; }
+  .route-table tbody { display: block; }
+  .route-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "grad route" "infos infos" "aktionen aktionen";
+    column-gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .route-table tbody tr:last-child { border-bottom: none; }
+  .route-table tbody td,
+  .route-table tbody td.col-grad { padding: 0; border-bottom: none; }
+  .route-table tbody td.col-grad { grid-area: grad; width: auto; align-self: start; }
+  .route-table tbody td.col-route { grid-area: route; align-self: center; }
+  .route-table tbody td.col-infos { grid-area: infos; margin-top: 10px; }
+  .route-table tbody td.col-aktionen { grid-area: aktionen; margin-top: 10px; }
+  .route-table tbody tr.route-section-separator { display: block; padding: 0; }
+  .route-table tbody tr.route-section-separator td { display: block; padding: 10px 14px 6px; }
+  .route-info-stack { width: auto; }
+  .route-info-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+  .aktionen-inner { width: 100%; grid-template-columns: 1fr; }
+  .route-status-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .route-status-actions .status-btn { flex: 1 1 0; min-width: 68px; min-height: 40px; }
+  .route-status-actions .delete-btn { flex-basis: 100%; }
+  .attempt-section { justify-items: stretch; }
+}
