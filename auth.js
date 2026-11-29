@@ -74,16 +74,29 @@ function initFirebase() {
         if (doc.exists) {
           const data = doc.data() || {};
           const cloudEntries = Array.isArray(data.entries) ? data.entries.map(normalizeEntry).filter(Boolean) : [];
+          const includeLocal = isLocalDataOwnedBy(user.uid);
+          const localEntries = includeLocal ? appState.routeEntries : [];
+          const localProfile = appState.profile;
           if (data.profile && typeof data.profile === 'object') {
-            appState.profile = sanitizeProfile({ ...APP_CONFIG.defaultProfile, ...data.profile });
+            const cloudProfile = sanitizeProfile({ ...APP_CONFIG.defaultProfile, ...data.profile });
+            appState.profile = includeLocal
+              ? {
+                  ...cloudProfile,
+                  ascentArchive: mergeAscentArchiveRecords(cloudProfile.ascentArchive, localProfile.ascentArchive),
+                  routeArchive: mergeRouteArchiveRecords(cloudProfile.routeArchive, localProfile.routeArchive)
+                }
+              : cloudProfile;
             persistProfile(false);
           }
-          appState.routeEntries = mergeRouteEntries(cloudEntries);
+          // Lokal eingetragener Fortschritt (z. B. abgemeldet oder offline) geht nicht
+          // mehr verloren: pro Route gewinnt der neuere Stand.
+          appState.routeEntries = mergeRouteEntries(mergeEntriesByUpdatedAt(cloudEntries, localEntries));
           if (syncProfileAscentArchiveFromEntries()) persistProfile(false);
         } else {
           await writeCloudSnapshot();
         }
 
+        setLocalDataOwner(user.uid);
         appState.syncStatus = 'synced';
       } catch (error) {
         // Ohne erfolgreich gelesene Cloud-Version darf nichts zurückgeschrieben werden,

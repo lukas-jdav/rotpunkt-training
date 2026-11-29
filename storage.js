@@ -232,6 +232,38 @@ function loadRouteEntries() {
   }
 }
 
+// Führt lokale und Cloud-Einträge pro Route zusammen. Bei Konflikten gewinnt
+// der zuletzt geänderte Stand (updatedAt), bei Gleichstand die Cloud.
+function mergeEntriesByUpdatedAt(cloudEntries, localEntries) {
+  const byId = new Map((cloudEntries || []).map(entry => [entry.id, entry]));
+  (localEntries || []).forEach(entry => {
+    const cloudEntry = byId.get(entry.id);
+    if (!cloudEntry || (Number(entry.updatedAt) || 0) > (Number(cloudEntry.updatedAt) || 0)) {
+      byId.set(entry.id, entry);
+    }
+  });
+  return [...byId.values()];
+}
+
+// Lokale Daten dürfen nur in ein Konto übernommen werden, wenn sie noch keinem
+// oder genau diesem Konto gehören (schützt geteilte Geräte).
+function isLocalDataOwnedBy(uid) {
+  try {
+    const owner = localStorage.getItem(APP_CONFIG.storageKeys.owner);
+    return !owner || owner === uid;
+  } catch (error) {
+    return false;
+  }
+}
+
+function setLocalDataOwner(uid) {
+  try {
+    localStorage.setItem(APP_CONFIG.storageKeys.owner, uid);
+  } catch (error) {
+    console.warn('Owner konnte nicht gespeichert werden:', error);
+  }
+}
+
 function persistProfile(allowCloud = true) {
   localStorage.setItem(APP_CONFIG.storageKeys.profile, JSON.stringify(appState.profile));
   if (allowCloud) writeCloudSnapshot().catch(() => {});

@@ -6,7 +6,8 @@ const APP_CONFIG = {
     meta: 'jdavRotpunkt.meta',
     theme: 'jdavRotpunkt.theme',
     githubSync: 'jdavRotpunkt.githubSync',
-    routeNotifications: 'jdavRotpunkt.routeNotifications'
+    routeNotifications: 'jdavRotpunkt.routeNotifications',
+    owner: 'jdavRotpunkt.owner'
   },
   legacyKeys: {
     routes: 'jdavRotpunktRouteLog.v3.flash.defaultOpen',
