@@ -413,9 +413,10 @@ function updateEntryStatus(entryId, selection) {
   const toastMessages = {
     rotpunkt: 'Rotpunkt eingetragen ✓',
     flash: 'Flash eingetragen ✓',
+    toprope: 'Toprope eingetragen ✓',
     open: 'Status zurückgesetzt'
   };
-  showToast(toastMessages[nextStatus.status] || 'Gespeichert ✓');
+  showToast(toastMessages[selection] || 'Gespeichert ✓');
 }
 
 function saveAttemptNote(entryId, note) {
