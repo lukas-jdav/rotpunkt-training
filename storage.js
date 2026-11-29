@@ -275,6 +275,16 @@ function setLocalDataOwner(uid) {
   }
 }
 
+// Entfernt Fortschritt und Profil aus dem Browser (Theme und GitHub-Token bleiben).
+function clearLocalTrainingData() {
+  try {
+    [APP_CONFIG.storageKeys.routes, APP_CONFIG.storageKeys.profile, APP_CONFIG.storageKeys.owner]
+      .forEach(key => localStorage.removeItem(key));
+  } catch (error) {
+    console.warn('Lokale Daten konnten nicht entfernt werden:', error);
+  }
+}
+
 function persistProfile(allowCloud = true) {
   safeSetItem(APP_CONFIG.storageKeys.profile, JSON.stringify(appState.profile));
   if (allowCloud) writeCloudSnapshot().catch(() => {});

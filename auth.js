@@ -201,10 +201,25 @@ async function signInWithGoogle() {
   }
 }
 
-function signOut() {
+async function signOut() {
   if (!FIREBASE_STATE.auth) return;
   clearAuthError();
-  FIREBASE_STATE.auth.signOut();
+
+  // Auf geteilten Geräten (Hallen-Tablet, Handy der Eltern) soll der Fortschritt
+  // nicht für die nächste Person sichtbar bleiben. Angeboten wird das Löschen nur,
+  // wenn der Stand sicher in der Cloud liegt. Escape/Abbrechen behält die Daten.
+  let clearLocal = false;
+  if (appState.cloudReady) {
+    clearLocal = await showConfirmDialog(
+      'Abmelden',
+      'Sollen deine Trainingsdaten auf diesem Gerät bleiben? Auf einem geteilten Gerät besser entfernen – in deinem Konto bleiben sie erhalten.',
+      'Vom Gerät entfernen',
+      'Auf Gerät behalten'
+    );
+  }
+  if (clearLocal) clearLocalTrainingData();
+  await FIREBASE_STATE.auth.signOut();
+  if (clearLocal) showToast('Abgemeldet, Daten vom Gerät entfernt');
 }
 
 function getReadableAuthError(error) {

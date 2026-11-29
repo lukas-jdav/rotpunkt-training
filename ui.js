@@ -749,11 +749,12 @@ function showToast(message) {
 
 // ── Confirm dialog ────────────────────────────────────────────────────────────
 
-function showConfirmDialog(title, body, confirmLabel) {
+function showConfirmDialog(title, body, confirmLabel, cancelLabel = 'Abbrechen') {
   return new Promise(resolve => {
     ui.confirmTitle.textContent = title;
     ui.confirmBody.textContent = body;
     ui.confirmOk.textContent = confirmLabel;
+    ui.confirmCancel.textContent = cancelLabel;
     ui.confirmModal.classList.add('open');
     ui.confirmModal.setAttribute('aria-hidden', 'false');
 
