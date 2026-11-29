@@ -298,15 +298,23 @@ async function writeCloudSnapshot() {
   appState.syncStatus = 'syncing';
   renderSettingsModal();
 
-  await FIREBASE_STATE.db
-    .collection('users').doc(appState.currentUser.uid)
-    .collection('data').doc('routes')
-    .set({
-      entries: persistedEntries,
-      profile: appState.profile,
-      storageVersion: APP_CONFIG.storageVersion,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
+  try {
+    await FIREBASE_STATE.db
+      .collection('users').doc(appState.currentUser.uid)
+      .collection('data').doc('routes')
+      .set({
+        entries: persistedEntries,
+        profile: appState.profile,
+        storageVersion: APP_CONFIG.storageVersion,
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+  } catch (error) {
+    console.error('Cloud-Speichern fehlgeschlagen:', error);
+    appState.syncStatus = 'error';
+    renderSettingsModal();
+    renderAuthUI();
+    throw error;
+  }
 
   appState.syncStatus = 'synced';
   renderSettingsModal();

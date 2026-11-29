@@ -332,8 +332,12 @@ function bindEvents() {
 
   ui.settingsCloudSave.addEventListener('click', async () => {
     if (!appState.currentUser) return;
-    await writeCloudSnapshot().catch(console.error);
-    showToast('In Konto gespeichert ✓');
+    try {
+      await writeCloudSnapshot();
+      showToast('In Konto gespeichert ✓');
+    } catch (error) {
+      showToast('Speichern im Konto fehlgeschlagen');
+    }
   });
 
   ui.settingsResetProgress.addEventListener('click', resetProgressSafely);
