@@ -45,6 +45,10 @@ Das Dashboard zeigt alle Routen, die in den letzten 28 Tagen geschraubt wurden, 
 
 In der App kann der gleiche Workflow zusaetzlich manuell ueber die Karte „Routen-Sync“ im Einstellungsdialog ausgeloest werden. Dafuer wird ein Fine-grained GitHub-Token (nur fuer dieses Repository, Berechtigung „Actions: Read and write“) lokal im Browser gespeichert.
 
+## Firestore-Sicherheitsregeln
+
+`firestore.rules` enthaelt die Regeln fuer die Cloud-Daten: Jedes Konto darf nur `users/{uid}/data/*` lesen und schreiben, alles andere ist gesperrt. Die Datei wird nicht automatisch angewendet. Inhalt in der Firebase Console unter Firestore Database → Regeln einfuegen und veroeffentlichen.
+
 ## GitHub
 
 Dieses Projekt ist fuer ein einfaches Hosting ueber GitHub Pages vorbereitet.
