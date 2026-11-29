@@ -10,7 +10,8 @@ const appState = {
   syncStatus: 'local',
   authReady: false,
   cloudReady: false,
-  _colPanelOpen: false
+  _colPanelOpen: false,
+  expandedRouteIds: new Set()
 };
 
 const FIREBASE_STATE = {

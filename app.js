@@ -207,6 +207,28 @@ function bindEvents() {
     }
   });
 
+  // Handy: Antippen einer Route klappt Status-Leiste und Zähler auf bzw. zu.
+  function toggleRouteRow(row) {
+    const expanded = toggleRouteExpanded(row.dataset.entryId);
+    row.classList.toggle('is-expanded', expanded);
+    row.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
+
+  ui.routeBoard.addEventListener('click', event => {
+    if (!isCompactRouteList()) return;
+    if (event.target.closest('button, a, input, textarea, select, summary, label')) return;
+    const row = event.target.closest('tr[data-entry-id]');
+    if (row) toggleRouteRow(row);
+  });
+
+  ui.routeBoard.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const row = event.target.closest('tr[data-entry-id]');
+    if (!row || event.target !== row || !isCompactRouteList()) return;
+    event.preventDefault();
+    toggleRouteRow(row);
+  });
+
   ui.routeBoard.addEventListener('dragstart', event => {
     const th = event.target.closest('th[data-col]');
     if (!th) return;

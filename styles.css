@@ -1865,35 +1865,91 @@
   [data-theme="dark"] #route-sync-status.feedback-success { color: #8fe0b0; }
   [data-theme="dark"] #route-sync-status.feedback-error { color: #ffb4a3; }
 
-/* Routenliste auf dem Handy: jede Zeile als Karte.
-   Oben Grad + Routenname, darunter Seil/Farben/Link, unten die Aktionen.
+/* Routenliste auf dem Handy: schlanke Liste, Antippen klappt die Aktionen auf.
+   Zugeklappt: Grad, Name (+ Neu/Optional/Status), Seil und Farben – 9–11 Routen pro
+   Bildschirm. Der Status ist zusätzlich am farbigen linken Rand erkennbar.
+   Aufgeklappt (.is-expanded): Schrauber/Datum, Versuche, Status-Leiste mit Zähler.
    Die Spaltenreihenfolge aus den Tabelleneinstellungen gilt nur am Desktop. */
+.route-tap-hint { display: none; }
+
 @media (max-width: 600px) {
+  .route-tap-hint { display: block; padding: 8px 12px 0; font-size: 12px; color: var(--gray-600); }
   .route-table { min-width: 0; display: block; }
   .route-table thead { display: none; }
   .route-table tbody { display: block; }
   .route-table tbody tr {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    grid-template-areas: "grad route" "infos infos" "aktionen aktionen";
-    column-gap: 12px;
-    padding: 14px;
+    grid-template-columns: 46px minmax(0, 1fr);
+    grid-template-areas: "grad route" "grad infos" "aktionen aktionen";
+    column-gap: 10px;
+    padding: 8px 12px 8px 8px;
     border-bottom: 1px solid var(--gray-100);
+    border-left: 4px solid transparent;
+    cursor: pointer;
   }
   .route-table tbody tr:last-child { border-bottom: none; }
+  .route-table tbody tr.route-row-toprope { border-left-color: var(--blue); }
+  .route-table tbody tr.route-row-flash { border-left-color: var(--accent); }
+  .route-table tbody tr.route-row-rotpunkt { border-left-color: var(--brand-green-text); }
+  .route-table tbody tr:focus-visible { outline: 2px solid var(--brand-green-text); outline-offset: -2px; }
   .route-table tbody td,
   .route-table tbody td.col-grad { padding: 0; border-bottom: none; }
-  .route-table tbody td.col-grad { grid-area: grad; width: auto; align-self: start; }
+  .route-table tbody td.col-grad { grid-area: grad; width: auto; align-self: start; justify-self: center; }
   .route-table tbody td.col-route { grid-area: route; align-self: center; }
-  .route-table tbody td.col-infos { grid-area: infos; margin-top: 10px; }
-  .route-table tbody td.col-aktionen { grid-area: aktionen; margin-top: 10px; }
-  .route-table tbody tr.route-section-separator { display: block; padding: 0; }
+  .route-table tbody td.col-infos { grid-area: infos; margin-top: 4px; }
+  .route-table tbody td.col-aktionen { grid-area: aktionen; display: none; margin-top: 8px; cursor: default; }
+  .route-table tbody tr.is-expanded td.col-aktionen { display: block; }
+  .route-table tbody tr.route-section-separator { display: block; padding: 0; border-left: 0; cursor: default; }
   .route-table tbody tr.route-section-separator td { display: block; padding: 10px 14px 6px; }
+
+  .route-grade-badge { padding: 4px 7px; font-size: 13px; }
+  .col-route .route-name-main { font-size: 15px; line-height: 1.25; }
+  .col-route .route-name-sub { margin-top: 1px; font-size: 12px; }
+  .col-route .route-sub-location,
+  .col-route .route-sub-set,
+  .col-route .route-attempt-info { display: none; }
+  .route-table tbody tr.is-expanded .col-route .route-sub-set,
+  .route-table tbody tr.is-expanded .col-route .route-attempt-info { display: block; font-size: 12px; }
+
+  /* Status als kleines Label hinter dem Namen (zusätzlich zum farbigen Rand) */
+  .route-table tbody tr.route-row-toprope .route-name-main::after { content: "Toprope"; }
+  .route-table tbody tr.route-row-flash .route-name-main::after { content: "Flash"; }
+  .route-table tbody tr.route-row-rotpunkt .route-name-main::after { content: "Rotpunkt"; }
+  .route-table tbody tr .route-name-main::after {
+    margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px;
+    background: var(--gray-100); color: var(--gray-600); vertical-align: 2px;
+  }
+
   .route-info-stack { width: auto; }
-  .route-info-grid { display: flex; flex-wrap: wrap; gap: 6px; }
-  .aktionen-inner { width: 100%; grid-template-columns: 1fr; }
-  .route-status-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-  .route-status-actions .status-btn { flex: 1 1 0; min-width: 68px; min-height: 40px; }
-  .route-status-actions .delete-btn { flex-basis: 100%; }
-  .attempt-section { justify-items: stretch; }
+  .route-info-grid { display: flex; flex-wrap: wrap; gap: 4px; }
+  .route-info-grid .route-mini-badge,
+  .route-info-grid .route-meta-link { font-size: 11px; padding: 2px 8px; min-height: 0; line-height: 1.6; }
+
+  /* Aufgeklappt: Status als durchgehende Leiste, Zähler rechts daneben */
+  .aktionen-inner { width: 100%; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: center; }
+  .route-status-actions {
+    grid-column: 1; display: flex; flex-wrap: nowrap; gap: 0;
+    border: 1px solid var(--gray-200); border-radius: 10px; overflow: hidden;
+  }
+  .route-status-actions .status-btn {
+    flex: 1 1 0; min-width: 0; min-height: 38px; border: 0; border-left: 1px solid var(--gray-200);
+    border-radius: 0; font-size: 12px; padding: 0 2px;
+  }
+  .route-status-actions .status-btn:first-child { border-left: 0; }
+  .route-status-actions .delete-btn { flex: 0 0 auto; padding: 0 8px; }
+  .attempt-section { display: contents; }
+  .attempt-counter { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 2px; width: auto; }
+  .attempt-counter .attempt-count { font-size: 12px; min-width: 40px; text-align: center; }
+  .attempt-counter .attempt-btn { width: 30px; height: 38px; }
+  .attempt-note-area,
+  .attempt-history { grid-column: 1 / -1; }
+  .aktionen-inner .route-cycle-note,
+  .aktionen-inner .route-lock-note { grid-column: 1 / -1; text-align: left; margin-top: 0; font-size: 12px; }
 }
+
+/* Sehr schmale Handys: Zähler unter die Status-Leiste, damit „Rotpunkt“ nicht abgeschnitten wird. */
+@media (max-width: 380px) {
+  .route-status-actions { grid-column: 1 / -1; }
+  .attempt-counter { grid-column: 1 / -1; grid-row: auto; justify-self: end; }
+}
+

@@ -60,3 +60,14 @@ test('Umschalt-Buttons haben aria-pressed', async () => {
   assert.ok(buttons.length > 0);
   assert.ok(buttons.every(button => button.hasAttribute('aria-pressed')));
 });
+
+test('Handy-Liste: aufgeklappte Route bleibt nach Statusänderung aufgeklappt', () => {
+  const { run, w } = loadApp();
+  const id = firstRequiredRoute(run).id;
+  assert.equal(run(`toggleRouteExpanded('${id}')`), true);
+  run(`updateEntryStatus('${id}', 'toprope')`);
+  const row = w.document.querySelector(`tr[data-entry-id="${id}"]`);
+  assert.ok(row && row.classList.contains('is-expanded'));
+  assert.ok(row.classList.contains('route-row-toprope'));
+  assert.equal(run(`toggleRouteExpanded('${id}')`), false);
+});

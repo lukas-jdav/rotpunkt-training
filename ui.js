@@ -444,6 +444,11 @@ function renderRouteBoard(progressState) {
   shell.appendChild(colPanel);
 
   // ── Table ─────────────────────────────────────────────────────────────────
+  const tapHint = document.createElement('div');
+  tapHint.className = 'route-tap-hint';
+  tapHint.textContent = 'Route antippen, um Status und Versuche einzutragen.';
+  shell.appendChild(tapHint);
+
   const tableWrap = document.createElement('div');
   tableWrap.className = 'route-table-wrap';
 
@@ -523,7 +528,26 @@ function renderRouteBoard(progressState) {
   });
 }
 
+// Auf dem Handy ist die Routenliste eine schlanke Liste; Antippen klappt die
+// Aktionen einer Route auf (siehe styles.css, .is-expanded).
+function isCompactRouteList() {
+  return Boolean(window.matchMedia && window.matchMedia('(max-width: 600px)').matches);
+}
+
+function toggleRouteExpanded(entryId) {
+  if (appState.expandedRouteIds.has(entryId)) appState.expandedRouteIds.delete(entryId);
+  else appState.expandedRouteIds.add(entryId);
+  return appState.expandedRouteIds.has(entryId);
+}
+
 function appendEntryRow(row, entry, progressState, activeColumns) {
+  const expanded = appState.expandedRouteIds.has(entry.id);
+  row.dataset.entryId = entry.id;
+  row.classList.toggle('is-expanded', expanded);
+  if (isCompactRouteList()) {
+    row.tabIndex = 0;
+    row.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+  }
   const locked = isEntryLocked(entry, progressState);
   const totalAttempts = getTotalAttempts(entry);
   const todayAttempts = (entry.attemptLog || []).find(s => s.date === getTodayValue())?.count || 0;
@@ -678,9 +702,9 @@ function appendEntryRow(row, entry, progressState, activeColumns) {
             ${isRouteNew(entry) ? '<span class="badge-new">Neu</span>' : ''}
             ${isOptionalRoute(entry) ? '<span class="route-optional-badge">Optional</span>' : ''}
           </div>
-          ${locationDisplay ? `<div class="route-name-sub">${escapeHtml(locationDisplay)}</div>` : ''}
-          ${setMetaDisplay ? `<div class="route-name-sub">${escapeHtml(setMetaDisplay)}</div>` : ''}
-          ${entry.notes ? `<div class="route-name-sub">${escapeHtml(entry.notes)}</div>` : ''}
+          ${locationDisplay ? `<div class="route-name-sub route-sub-location">${escapeHtml(locationDisplay)}</div>` : ''}
+          ${setMetaDisplay ? `<div class="route-name-sub route-sub-set">${escapeHtml(setMetaDisplay)}</div>` : ''}
+          ${entry.notes ? `<div class="route-name-sub route-sub-notes">${escapeHtml(entry.notes)}</div>` : ''}
           ${totalAttempts > 0 ? `<div class="route-attempt-info">${totalAttempts} ${totalAttempts === 1 ? 'Versuch' : 'Versuche'} gesamt${todayAttempts > 0 ? ' · heute ' + todayAttempts : ''}</div>` : ''}
         `;
         break;
