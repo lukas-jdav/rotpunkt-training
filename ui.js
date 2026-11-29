@@ -747,6 +747,44 @@ function showToast(message) {
   }, 2000);
 }
 
+// ── Barrierefreiheit ──────────────────────────────────────────────────────────
+
+// Umschalt-Buttons melden ihren Zustand über aria-pressed. Ein Beobachter hält das
+// nach jedem Rendern aktuell, statt es in jeder render*-Funktion zu wiederholen.
+const PRESSABLE_SELECTOR = '.status-btn[data-action="set-status"], .grade-filter-btn, .filter-preset-btn, .col-sort-btn';
+
+function syncPressedStates() {
+  document.querySelectorAll(PRESSABLE_SELECTOR).forEach(button => {
+    const pressed = button.classList.contains('active') ? 'true' : 'false';
+    if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed);
+  });
+}
+
+new MutationObserver(syncPressedStates)
+  .observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+
+// Hält den Tastaturfokus in einem offenen Dialog und gibt ihn beim Schließen zurück.
+function trapFocus(container, initialFocus) {
+  const previous = document.activeElement;
+  const focusables = () => [...container.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(element => !element.disabled && !element.hidden && element.offsetParent !== null);
+  function onKeydown(event) {
+    if (event.key !== 'Tab') return;
+    const items = focusables();
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
+  container.addEventListener('keydown', onKeydown);
+  (initialFocus || focusables()[0] || container).focus();
+  return function release() {
+    container.removeEventListener('keydown', onKeydown);
+    if (previous && typeof previous.focus === 'function' && document.contains(previous)) previous.focus();
+  };
+}
+
 // ── Confirm dialog ────────────────────────────────────────────────────────────
 
 function showConfirmDialog(title, body, confirmLabel, cancelLabel = 'Abbrechen') {
@@ -757,10 +795,13 @@ function showConfirmDialog(title, body, confirmLabel, cancelLabel = 'Abbrechen')
     ui.confirmCancel.textContent = cancelLabel;
     ui.confirmModal.classList.add('open');
     ui.confirmModal.setAttribute('aria-hidden', 'false');
+    // Fokus auf die sichere Wahl (Abbrechen/Behalten).
+    const releaseFocus = trapFocus(ui.confirmModal, ui.confirmCancel);
 
     function close(result) {
       ui.confirmModal.classList.remove('open');
       ui.confirmModal.setAttribute('aria-hidden', 'true');
+      releaseFocus();
       ui.confirmOk.removeEventListener('click', onOk);
       ui.confirmCancel.removeEventListener('click', onCancel);
       ui.confirmModal.removeEventListener('click', onOverlay);

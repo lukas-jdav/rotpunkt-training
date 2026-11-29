@@ -367,21 +367,28 @@ function bindEvents() {
 function switchTab(tabId) {
   ui.tabs.forEach(button => {
     button.classList.toggle('active', button.dataset.tabTarget === tabId);
+    button.setAttribute('aria-selected', button.dataset.tabTarget === tabId ? 'true' : 'false');
   });
   ui.panels.forEach(panel => {
     panel.classList.toggle('active', panel.id === 'tab-' + tabId);
   });
 }
 
+let _releaseSettingsFocus = null;
+
 function openSettingsModal() {
   renderSettingsModal();
   ui.settingsModal.classList.add('open');
   ui.settingsModal.setAttribute('aria-hidden', 'false');
+  _releaseSettingsFocus = trapFocus(ui.settingsModal, ui.settingsClose);
 }
 
 function closeSettingsModal() {
+  if (!ui.settingsModal.classList.contains('open')) return;
   ui.settingsModal.classList.remove('open');
   ui.settingsModal.setAttribute('aria-hidden', 'true');
+  if (_releaseSettingsFocus) _releaseSettingsFocus();
+  _releaseSettingsFocus = null;
 }
 
 function applyFilterPreset(preset) {

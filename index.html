@@ -47,13 +47,13 @@
   </div>
 </header>
 
-<nav class="tab-nav" aria-label="Navigation">
-  <button class="tab-btn active" type="button" data-tab-target="dashboard">Dashboard</button>
-  <button class="tab-btn" type="button" data-tab-target="status">Status &amp; Statistik</button>
-  <button class="tab-btn" type="button" data-tab-target="konzept">Konzept &amp; Begriffe</button>
+<nav class="tab-nav" aria-label="Navigation" role="tablist">
+  <button class="tab-btn active" type="button" role="tab" aria-selected="true" aria-controls="tab-dashboard" data-tab-target="dashboard">Dashboard</button>
+  <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-status" data-tab-target="status">Status &amp; Statistik</button>
+  <button class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tab-konzept" data-tab-target="konzept">Konzept &amp; Begriffe</button>
 </nav>
 
-<section id="tab-dashboard" class="tab-panel active">
+<section id="tab-dashboard" role="tabpanel" class="tab-panel active">
   <div class="section">
     <h2 class="section-title">Routenliste</h2>
     <div class="route-toolbar">
@@ -141,7 +141,7 @@
   </div>
 </section>
 
-<section id="tab-status" class="tab-panel">
+<section id="tab-status" role="tabpanel" class="tab-panel">
   <div class="section">
     <h2 class="section-title">Gradstatus &amp; Fortschritt</h2>
     <div class="status-grid">
@@ -207,7 +207,7 @@
   <div id="status-stats-panel" aria-live="polite"></div>
 </section>
 
-<section id="tab-konzept" class="tab-panel">
+<section id="tab-konzept" role="tabpanel" class="tab-panel">
   <div class="section">
     <h2 class="section-title">Grundprinzip</h2>
     <div class="info-grid">
