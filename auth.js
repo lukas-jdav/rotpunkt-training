@@ -86,8 +86,12 @@ function initFirebase() {
 
         appState.syncStatus = 'synced';
       } catch (error) {
+        // Ohne erfolgreich gelesene Cloud-Version darf nichts zurückgeschrieben werden,
+        // sonst würde der lokale Stand die Cloud-Daten überschreiben.
         console.error('Cloud sync failed:', error);
         appState.syncStatus = 'error';
+        renderApp();
+        return;
       }
 
       // Nach dem Merge auch die bereinigte aktive Routenliste zurück in die Cloud schreiben.
