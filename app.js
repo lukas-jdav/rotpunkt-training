@@ -566,12 +566,12 @@ function deletePastMesoCycleSafely(cycleNum) {
 }
 
 function resetProgressSafely() {
-  const trackedEntries = getTrackedEntries();
-  if (!trackedEntries.length) return;
+  const allEntries = appState.routeEntries;
+  if (!allEntries.length) return;
 
   showConfirmDialog(
     'Fortschritt zurücksetzen',
-    `Wirklich alle ${trackedEntries.length} Einträge auf „offen" zurücksetzen? Alle Begehungen, Versuche und die Zyklushistorie werden unwiderruflich gelöscht.`,
+    `Wirklich alle ${allEntries.length} Einträge auf „offen" zurücksetzen? Alle Begehungen, Versuche und die Zyklushistorie werden unwiderruflich gelöscht.`,
     'Alles zurücksetzen'
   ).then(confirmed => {
     if (!confirmed) return;
@@ -585,6 +585,7 @@ function resetProgressSafely() {
       updatedAt: Date.now()
     }));
     appState.profile.currentCycle = 1;
+    appState.profile.ascentArchive = [];
     persistAll();
     initGradeFilter();
     renderApp();
