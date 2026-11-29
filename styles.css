@@ -889,6 +889,7 @@
   .feedback-error { background: var(--accent-light); border: 1px solid var(--accent-border); color: var(--accent); }
 
   .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .info-block-wide { grid-column: 1 / -1; }
 
   .info-block p,
   .info-block ul,
