@@ -163,21 +163,21 @@ function archiveRemovedHallRoutes(entries) {
     appState.profile.routeArchive.length !== previousRouteArchiveLength ||
     appState.profile.ascentArchive.length !== previousAscentArchiveLength
   ) {
-    const persistToCloud = Boolean(FIREBASE_STATE.db && appState.currentUser);
-    persistProfile(persistToCloud);
+    // Nur lokal speichern: Zu diesem Zeitpunkt ist appState.routeEntries noch nicht
+    // aktualisiert. Die Aufrufer schreiben danach Profil und Routen gemeinsam in die Cloud.
+    persistProfile(false);
   }
 
   console.info(`[route-archive] ${removedEntries.length} entfernte Hallenroute(n) archiviert.`);
   return activeEntries;
 }
 
-// Alle Aufrufer von mergeRouteEntries – einschließlich des Cloud-Syncs –
-// müssen dieselbe Archivlogik verwenden. Die eigentliche Merge-Implementierung
-// bleibt in routes.js; hier wird ihr ein archivierter Datensatz entzogen.
-const mergeRouteEntriesWithoutRemovedRoutes = mergeRouteEntries;
-mergeRouteEntries = function(storedEntries) {
-  return mergeRouteEntriesWithoutRemovedRoutes(archiveRemovedHallRoutes(storedEntries));
-};
+// Einziger Einstieg, um gespeicherte Einträge (lokal oder aus der Cloud) mit der
+// aktuellen Hallenliste zusammenzuführen: Abgebaute Hallenrouten wandern zuerst ins
+// routeArchive, danach wird mit HALL_ROUTE_ENTRIES gemerged (mergeRouteEntries in routes.js).
+function buildActiveRouteEntries(storedEntries) {
+  return mergeRouteEntries(archiveRemovedHallRoutes(storedEntries || []));
+}
 
 function sanitizeProfile(profile) {
   const startGrade = APP_CONFIG.allowedStartGrades.includes(String(profile.startGrade))
@@ -216,11 +216,8 @@ function loadRouteEntries() {
     const raw = localStorage.getItem(APP_CONFIG.storageKeys.routes);
     const parsed = raw ? JSON.parse(raw) : [];
     const storedEntries = Array.isArray(parsed) ? parsed.map(normalizeEntry).filter(Boolean) : [];
-    const activeEntries = archiveRemovedHallRoutes(storedEntries);
-
-    // Nur aktive Routen werden in die sichtbare Hallenliste gemerged.
     // Entfernte Hallenrouten bleiben ausschließlich im routeArchive erhalten.
-    const mergedEntries = mergeRouteEntries(activeEntries);
+    const mergedEntries = buildActiveRouteEntries(storedEntries);
     const persistedEntries = mergedEntries
       .filter(entry => entry.source === 'hall' || shouldPersistEntry(entry))
       .map(serializeEntry);
@@ -228,7 +225,7 @@ function loadRouteEntries() {
 
     return mergedEntries;
   } catch (error) {
-    return mergeRouteEntries([]);
+    return buildActiveRouteEntries([]);
   }
 }
 

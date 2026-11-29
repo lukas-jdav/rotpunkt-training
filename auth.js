@@ -90,7 +90,7 @@ function initFirebase() {
           }
           // Lokal eingetragener Fortschritt (z. B. abgemeldet oder offline) geht nicht
           // mehr verloren: pro Route gewinnt der neuere Stand.
-          appState.routeEntries = mergeRouteEntries(mergeEntriesByUpdatedAt(cloudEntries, localEntries));
+          appState.routeEntries = buildActiveRouteEntries(mergeEntriesByUpdatedAt(cloudEntries, localEntries));
           if (syncProfileAscentArchiveFromEntries()) persistProfile(false);
         } else {
           await writeCloudSnapshot();
