@@ -495,7 +495,7 @@ function renderStats() {
     ? '<p style="color:var(--gray-400);font-size:13px;">Noch keine Routen abgeschlossen.</p>'
     : `
       <div class="stats-ascent-rows">
-        ${renderAscentRow('Rotpunkt', stats.ascentCounts.rotpunkt, total, 'pill-rotpunkt', 'var(--dav-green)')}
+        ${renderAscentRow('Rotpunkt', stats.ascentCounts.rotpunkt, total, 'pill-rotpunkt', 'var(--brand-green)')}
         ${renderAscentRow('Flash', stats.ascentCounts.flash, total, 'pill-flash', 'var(--accent)')}
         ${renderAscentRow('Toprope', stats.ascentCounts.toprope, total, 'pill-toprope', 'var(--blue)')}
       </div>

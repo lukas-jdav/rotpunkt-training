@@ -381,7 +381,7 @@ function renderRouteBoard(progressState) {
       const cb = document.createElement('input');
       cb.type = 'checkbox';
       cb.checked = !prefs.hiddenColumns.includes(col.key);
-      cb.style.cssText = 'accent-color:var(--dav-green);flex-shrink:0;';
+      cb.style.cssText = 'accent-color:var(--brand-green);flex-shrink:0;';
       cb.dataset.action = 'toggle-column';
       cb.dataset.col = col.key;
       labelEl.appendChild(cb);
