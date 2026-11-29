@@ -106,22 +106,30 @@ async function main() {
 
 async function fetchSourceHtml() {
   const encoded = encodeURIComponent(SOURCE_URL);
+  // Jina Reader beantwortet Abrufe aus GitHub Actions seit Nov. 2026 nur noch mit
+  // API-Key (sonst 401). Der Key kommt als Repository-Secret JINA_API_KEY.
+  const jinaApiKey = String(process.env.JINA_API_KEY || '').trim();
+  const jinaSource = {
+    url: `https://r.jina.ai/${SOURCE_URL}`,
+    name: jinaApiKey ? 'Jina Reader (API-Key)' : 'Jina Reader (ohne Key)',
+    headers: {
+      accept: 'text/html,*/*;q=0.8',
+      'x-respond-with': 'html',
+      'x-respond-timing': 'network-idle',
+      'x-no-cache': 'true',
+      ...(jinaApiKey ? { authorization: `Bearer ${jinaApiKey}` } : {})
+    }
+  };
+  const directSource = {
+    url: SOURCE_URL,
+    name: '8a.nu',
+    headers: { accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }
+  };
+  if (!jinaApiKey) {
+    console.warn('[sync-tivoli-routes] Kein JINA_API_KEY gesetzt – Jina Reader antwortet ohne Key meist mit 401.');
+  }
   const sources = [
-    {
-      url: SOURCE_URL,
-      name: '8a.nu',
-      headers: { accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' }
-    },
-    {
-      url: `https://r.jina.ai/${SOURCE_URL}`,
-      name: 'Jina Reader',
-      headers: {
-        accept: 'text/html,*/*;q=0.8',
-        'x-respond-with': 'html',
-        'x-respond-timing': 'network-idle',
-        'x-no-cache': 'true'
-      }
-    },
+    ...(jinaApiKey ? [jinaSource, directSource] : [directSource, jinaSource]),
     { url: `https://api.allorigins.win/raw?url=${encoded}`, name: 'AllOrigins proxy', headers: { accept: 'text/html,*/*;q=0.8' } },
     { url: `https://corsproxy.io/?url=${encoded}`, name: 'Corsproxy', headers: { accept: 'text/html,*/*;q=0.8' } },
     { url: `https://api.codetabs.com/v1/proxy?quest=${encoded}`, name: 'CodeTabs proxy', headers: { accept: 'text/html,*/*;q=0.8' } }
@@ -143,7 +151,7 @@ async function fetchSourceHtml() {
         throw new Error(`Antwort enthält nur ${probe.length} erkannte Routen`);
       }
 
-      console.log(`[sync-tivoli-routes] Datenquelle: ${source.name} (${probe.length} Routen erkannt)`);
+      console.log(`[sync-tivoli-routes] Datenquelle: ${source.name} (${probe.length} Routen erkannt, ${Math.round(html.length / 1024)} KB)`);
       return { html, sourceName: source.name };
     } catch (error) {
       failures.push(`${source.name}: ${error.message}`);

@@ -27,6 +27,8 @@ jobs:
 
       - name: Run Tivoli route sync
         shell: bash
+        env:
+          JINA_API_KEY: ${{ secrets.JINA_API_KEY }}
         run: |
           set -o pipefail
           node --import ./scripts/sync-tivoli-globals.mjs scripts/sync-tivoli-routes.mjs | tee sync-output.log
