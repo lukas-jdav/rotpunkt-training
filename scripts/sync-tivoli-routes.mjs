@@ -75,7 +75,9 @@ async function main() {
     CSV_HEADERS,
     ...mergedRoutes.map(route => CSV_HEADERS.map(header => route[header] ?? ''))
   ]);
-  const jsBody = `window.TIVOLI_ROUTE_CSV = String.raw\`${escapeForRawTemplate(csvBody)}\`;\n`;
+  // Als JSON-String statt String.raw-Template: Backticks, Backslashes und ${ in
+  // Routennamen kommen so unverändert in der App an.
+  const jsBody = `window.TIVOLI_ROUTE_CSV = ${JSON.stringify(csvBody)};\n`;
 
   const jsChanged = normalizeNewlines(currentState.jsSource) !== normalizeNewlines(jsBody);
   const todayStamp = formatDateStamp(new Date());
@@ -395,6 +397,10 @@ async function readCurrentSyncMetadata() {
 }
 
 function extractRawCsvFromJs(source) {
+  // Aktuelles Format: window.TIVOLI_ROUTE_CSV = "<JSON-String>";
+  const jsonMatch = source.match(/window\.TIVOLI_ROUTE_CSV = ("(?:[^"\\]|\\.)*");/);
+  if (jsonMatch) return JSON.parse(jsonMatch[1]);
+  // Älteres Format: String.raw-Template
   const match = source.match(/String\.raw`([\s\S]*)`;/);
   if (!match) throw new Error('Bestehende CSV in tivoli-routes-data.js konnte nicht gelesen werden');
   return match[1].replace(/\\`/g, '`').replace(/\$\{/g, '${');
@@ -519,9 +525,6 @@ function escapeCsvValue(value) {
   return stringValue;
 }
 
-function escapeForRawTemplate(value) {
-  return String(value).replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
-}
 
 function normalizeNewlines(value) {
   return String(value || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
