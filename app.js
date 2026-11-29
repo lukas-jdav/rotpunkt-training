@@ -406,15 +406,9 @@ function updateEntryStatus(entryId, selection) {
 
   persistRoutes();
 
-  // Zeile visuell aktualisieren ohne die ganze Tabelle neu zu rendern
-  const id = CSS.escape(entryId);
-  document.querySelectorAll(`.status-btn[data-action="set-status"][data-entry-id="${id}"]`)
-    .forEach(btn => btn.classList.toggle('active', btn.dataset.status === selection));
-  const row = document.querySelector(`.status-btn[data-entry-id="${id}"]`)?.closest('tr');
-  if (row) {
-    row.classList.remove('route-row-open', 'route-row-toprope', 'route-row-flash', 'route-row-rotpunkt');
-    row.classList.add('route-row-' + selection);
-  }
+  // Komplett neu rendern, damit Kennzahlen, Roadmap, Freischaltung und Filter
+  // sofort zum neuen Status passen.
+  renderApp();
 
   const toastMessages = {
     rotpunkt: 'Rotpunkt eingetragen ✓',
