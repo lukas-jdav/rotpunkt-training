@@ -63,7 +63,7 @@ function renderAuthUI() {
 function getSyncStatusText() {
   if (appState.syncStatus === 'syncing') return 'Wird gespeichert …';
   if (appState.syncStatus === 'synced') return 'Mit Cloud synchronisiert';
-  if (appState.syncStatus === 'error') return 'Sync-Fehler';
+  if (appState.syncStatus === 'error') return 'Sync-Fehler – Änderungen nur lokal gespeichert';
   return 'Nur lokal gespeichert';
 }
 

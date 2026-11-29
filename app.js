@@ -326,6 +326,12 @@ function bindEvents() {
 
   ui.settingsCloudSave.addEventListener('click', async () => {
     if (!appState.currentUser) return;
+    if (!appState.cloudReady) {
+      // Erst den Cloud-Stand lesen und zusammenführen, dann wird automatisch gespeichert.
+      await loadCloudStateForUser(appState.currentUser);
+      showToast(appState.cloudReady ? 'Mit Konto synchronisiert ✓' : 'Cloud weiterhin nicht erreichbar');
+      return;
+    }
     try {
       await writeCloudSnapshot();
       showToast('In Konto gespeichert ✓');

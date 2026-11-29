@@ -9,6 +9,7 @@ const appState = {
   },
   syncStatus: 'local',
   authReady: false,
+  cloudReady: false,
   _colPanelOpen: false
 };
 

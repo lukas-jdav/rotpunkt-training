@@ -288,6 +288,13 @@ async function writeCloudSnapshot() {
     renderSettingsModal();
     return;
   }
+  // Solange der Cloud-Stand nicht gelesen und zusammengeführt ist, nur lokal
+  // speichern – sonst würde ein ungelesener lokaler Stand die Cloud ersetzen.
+  if (!appState.cloudReady) {
+    if (appState.syncStatus !== 'syncing') appState.syncStatus = 'error';
+    renderSettingsModal();
+    return;
+  }
 
   const persistedEntries = appState.routeEntries
     .filter(entry => entry.source === 'hall' || shouldPersistEntry(entry))

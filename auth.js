@@ -52,6 +52,7 @@ function initFirebase() {
 
     FIREBASE_STATE.auth.onAuthStateChanged(async user => {
       appState.currentUser = user;
+      appState.cloudReady = false;
       if (user) clearAuthError();
       renderAuthUI();
       if (!user) {
@@ -63,61 +64,84 @@ function initFirebase() {
         return;
       }
 
-      appState.syncStatus = 'syncing';
-      renderSettingsModal();
-      try {
-        const doc = await FIREBASE_STATE.db
-          .collection('users').doc(user.uid)
-          .collection('data').doc('routes')
-          .get();
+      await loadCloudStateForUser(user);
+    });
 
-        if (doc.exists) {
-          const data = doc.data() || {};
-          const cloudEntries = Array.isArray(data.entries) ? data.entries.map(normalizeEntry).filter(Boolean) : [];
-          const includeLocal = isLocalDataOwnedBy(user.uid);
-          const localEntries = includeLocal ? appState.routeEntries : [];
-          const localProfile = appState.profile;
-          if (data.profile && typeof data.profile === 'object') {
-            const cloudProfile = sanitizeProfile({ ...APP_CONFIG.defaultProfile, ...data.profile });
-            appState.profile = includeLocal
-              ? {
-                  ...cloudProfile,
-                  ascentArchive: mergeAscentArchiveRecords(cloudProfile.ascentArchive, localProfile.ascentArchive),
-                  routeArchive: mergeRouteArchiveRecords(cloudProfile.routeArchive, localProfile.routeArchive)
-                }
-              : cloudProfile;
-            persistProfile(false);
-          }
-          // Lokal eingetragener Fortschritt (z. B. abgemeldet oder offline) geht nicht
-          // mehr verloren: pro Route gewinnt der neuere Stand.
-          appState.routeEntries = buildActiveRouteEntries(mergeEntriesByUpdatedAt(cloudEntries, localEntries));
-          if (syncProfileAscentArchiveFromEntries()) persistProfile(false);
-        } else {
-          await writeCloudSnapshot();
-        }
-
-        setLocalDataOwner(user.uid);
-        appState.syncStatus = 'synced';
-      } catch (error) {
-        // Ohne erfolgreich gelesene Cloud-Version darf nichts zurückgeschrieben werden,
-        // sonst würde der lokale Stand die Cloud-Daten überschreiben.
-        console.error('Cloud sync failed:', error);
-        appState.syncStatus = 'error';
-        renderApp();
-        return;
-      }
-
-      // Nach dem Merge auch die bereinigte aktive Routenliste zurück in die Cloud schreiben.
-      // Dadurch bleiben entfernte Hallenrouten nur noch im routeArchive und tauchen nicht
-      // beim nächsten Login wieder als alte aktive/custom Routen auf.
-      persistRoutes(true);
-      renderApp();
+    // War das Lesen der Cloud fehlgeschlagen (z. B. kein Netz in der Halle),
+    // wird es automatisch wiederholt, sobald das Gerät wieder online ist.
+    window.addEventListener('online', () => {
+      if (appState.currentUser && !appState.cloudReady) loadCloudStateForUser(appState.currentUser);
     });
   } catch (error) {
     console.warn('Firebase init error:', error);
     appState.authReady = false;
     showAuthError(getReadableAuthError(error));
   }
+}
+
+// Liest den Cloud-Stand, führt ihn mit dem lokalen Stand zusammen und gibt erst
+// danach das Schreiben in die Cloud frei (appState.cloudReady). Bis dahin
+// speichert writeCloudSnapshot nur lokal.
+let _cloudLoadPromise = null;
+
+function loadCloudStateForUser(user) {
+  if (_cloudLoadPromise) return _cloudLoadPromise;
+  _cloudLoadPromise = doLoadCloudStateForUser(user).finally(() => { _cloudLoadPromise = null; });
+  return _cloudLoadPromise;
+}
+
+async function doLoadCloudStateForUser(user) {
+  appState.syncStatus = 'syncing';
+  renderSettingsModal();
+  try {
+    const doc = await FIREBASE_STATE.db
+      .collection('users').doc(user.uid)
+      .collection('data').doc('routes')
+      .get();
+
+    // Inzwischen abgemeldet oder anderes Konto: Ergebnis verwerfen.
+    if (!appState.currentUser || appState.currentUser.uid !== user.uid) return;
+
+    if (doc.exists) {
+      const data = doc.data() || {};
+      const cloudEntries = Array.isArray(data.entries) ? data.entries.map(normalizeEntry).filter(Boolean) : [];
+      const includeLocal = isLocalDataOwnedBy(user.uid);
+      const localEntries = includeLocal ? appState.routeEntries : [];
+      const localProfile = appState.profile;
+      if (data.profile && typeof data.profile === 'object') {
+        const cloudProfile = sanitizeProfile({ ...APP_CONFIG.defaultProfile, ...data.profile });
+        appState.profile = includeLocal
+          ? {
+              ...cloudProfile,
+              ascentArchive: mergeAscentArchiveRecords(cloudProfile.ascentArchive, localProfile.ascentArchive),
+              routeArchive: mergeRouteArchiveRecords(cloudProfile.routeArchive, localProfile.routeArchive)
+            }
+          : cloudProfile;
+        persistProfile(false);
+      }
+      // Lokal eingetragener Fortschritt (z. B. abgemeldet oder offline) geht nicht
+      // mehr verloren: pro Route gewinnt der neuere Stand.
+      appState.routeEntries = buildActiveRouteEntries(mergeEntriesByUpdatedAt(cloudEntries, localEntries));
+      if (syncProfileAscentArchiveFromEntries()) persistProfile(false);
+    }
+
+    setLocalDataOwner(user.uid);
+    appState.cloudReady = true;
+  } catch (error) {
+    // Ohne erfolgreich gelesene Cloud-Version darf nichts zurückgeschrieben werden,
+    // sonst würde der lokale Stand die Cloud-Daten überschreiben. Änderungen
+    // bleiben lokal und werden beim nächsten erfolgreichen Lesen zusammengeführt.
+    console.error('Cloud sync failed:', error);
+    appState.syncStatus = 'error';
+    renderApp();
+    return;
+  }
+
+  // Zusammengeführten Stand (inkl. lokaler Änderungen) in die Cloud schreiben.
+  // Dadurch bleiben entfernte Hallenrouten nur noch im routeArchive und tauchen nicht
+  // beim nächsten Login wieder als alte aktive/custom Routen auf.
+  persistRoutes(true);
+  renderApp();
 }
 
 async function signInWithGoogle() {
