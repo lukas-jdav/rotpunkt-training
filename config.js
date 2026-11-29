@@ -6,7 +6,6 @@ const APP_CONFIG = {
     meta: 'jdavRotpunkt.meta',
     theme: 'jdavRotpunkt.theme',
     githubSync: 'jdavRotpunkt.githubSync',
-    routeNotifications: 'jdavRotpunkt.routeNotifications',
     owner: 'jdavRotpunkt.owner'
   },
   legacyKeys: {
@@ -62,10 +61,6 @@ const APP_CONFIG = {
     repo: 'rotpunkt-training',
     workflowId: 'sync-tivoli-routes.yml',
     ref: 'main'
-  },
-  routeNotifications: {
-    summaryJsonPath: 'data/latest-route-sync.json',
-    pollIntervalMs: 15 * 60 * 1000
   }
 };
 

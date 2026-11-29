@@ -715,9 +715,6 @@ function sortEntries(entries, sortBy, sortDir) {
         diff = (left.name || '').localeCompare(right.name || '', 'de', { sensitivity: 'base' });
         break;
       }
-      case 'bereich':
-        diff = (left.location || '').localeCompare(right.location || '', 'de', { sensitivity: 'base' });
-        break;
       case 'infos': {
         const lr = getRopeNumber(left) ?? Infinity;
         const rr = getRopeNumber(right) ?? Infinity;

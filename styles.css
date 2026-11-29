@@ -667,7 +667,7 @@
   .route-row-rotpunkt { background: #fbfefb; }
 
   .route-name-main { font-weight: 700; }
-  .route-name-sub, .route-location-text, .route-lock-note { color: var(--gray-600); font-size: 13px; }
+  .route-name-sub, .route-lock-note { color: var(--gray-600); font-size: 13px; }
   .route-name-sub { margin-top: 4px; }
   .route-lock-note { margin-top: 4px; text-align: center; }
   .route-cycle-note { margin-top: 4px; text-align: center; font-size: 11px; color: var(--gray-400); font-style: italic; }

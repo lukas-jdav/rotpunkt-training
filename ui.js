@@ -658,10 +658,6 @@ function appendEntryRow(row, entry, progressState, activeColumns) {
         break;
       }
 
-      case 'bereich':
-        td.innerHTML = `<div class="route-location-text">${escapeHtml(entry.location || '—')}</div>`;
-        break;
-
     }
 
     row.appendChild(td);

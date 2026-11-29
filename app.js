@@ -97,12 +97,6 @@ function bindEvents() {
     saveAttemptNote(textarea.dataset.entryId, textarea.value);
   }, true);
 
-  ui.routeBoard.addEventListener('change', event => {
-    const checkbox = event.target.closest('input[data-action="toggle-done"]');
-    if (!checkbox) return;
-    updateEntryStatus(checkbox.dataset.entryId, checkbox.checked ? 'rotpunkt' : 'open');
-  });
-
   ui.routeBoard.addEventListener('click', event => {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
